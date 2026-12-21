@@ -1,0 +1,157 @@
+# OkayTak?
+
+"Okay tak?" is Malaysian for "okay or not?". OkayTak? shows how your monthly salary compares with other Malaysians, overall and with people your age, and whether your EPF savings are above or below KWSP's Basic Savings target. It uses official data from the Department of Statistics Malaysia (DOSM) and the Employees Provident Fund (KWSP). English and Bahasa Malaysia.
+
+| | English | Bahasa Malaysia |
+|---|---|---|
+| Page title (browser tab, search results, share previews) | OkayTak? Where’s your pay at in Malaysia | OkayTak? Gaji anda di tahap mana di Malaysia |
+| Tagline (beside the logo) | Where’s your pay at in Malaysia | Gaji anda di tahap mana di Malaysia |
+| Form headline | Are you doing okay? **Let’s see.** | Adakah anda okay? **Jom tengok.** |
+
+The title, tagline and headline live in `src/lib/i18n/en.ts` and `ms.ts` (`pageTitle`, `tagline`, `headline`, `headlineAnswer`). The English title is also in `index.html`, for the first load.
+
+Front end only. Everything is calculated in the browser.
+
+## What the page shows
+
+### Form (left panel; on phones, at the top)
+
+| Field | Notes |
+|---|---|
+| Age | 15 to 64 for the age comparison; 18 to 60 for the EPF target |
+| Monthly Salary | Gross, before EPF and tax |
+| EPF Akaun Persaraan | Optional. Account 1 balance, not total savings |
+
+- **Try a random Malaysian** picks an age group, then a salary from that group, and an EPF balance around the Basic Savings target for that age (about 4 in 10 come out above it, close to KWSP's reported share). **Reset** goes back to age 30 and RM3,500 with the EPF field empty.
+- **Privacy link** ("Your numbers stay on your device. How?") opens the privacy popup (see [Privacy](#privacy)).
+- **On phones** the form can be collapsed with **Done** to a one-line summary ("Age 30 · RM3,500 a month · EPF RM19,000"). **Edit** opens it again.
+
+### Results
+
+| Part | What it shows |
+|---|---|
+| **Verdict** (yellow band) | A word that changes with your rank, then "You out-earn n in 100 Malaysian employees and m in 100 aged x–y." See [Verdict levels](#verdict-levels). |
+| **Your salary** | "Top x%" of Malaysian employees. A grid of 100 dots: the lowest earners in the bottom row, the highest in the top row, labelled "Top 20%" and "Bottom 20%". Your dot is orange. Then a note that the survey covers full-time employees who are Malaysian citizens, and "Half of Malaysian employees earn under RM2,940. You earn 1.2× that." |
+| **Your age group** | "Top x%" of your 5-year age group. A strip showing the middle half of that group (25th to 75th percentile), its midpoint and your dot. "Half of 30–34-year-olds earn between RMa and RMb." If the model's lower edge would fall below the minimum wage (it does for 15–24 and 60–64), the range starts at the minimum wage instead: the model has no wage floor, but the survey covers only full-time employees. Then the age group whose midpoint is closest to your pay, counting only ages up to the pay peak (40–44), since pay falls after that. |
+| **EPF Basic Savings** | Above or below the Basic Savings target for your exact age, by how much, with a bar. Without a balance it shows only the target. |
+| **B40, M40 and T20** | Explains that these are household-income groups, and which group you'd be in if your salary were your household's only income. Never shown as a rank. |
+| **Malaysia in numbers** | Typical (median) monthly salary, typical household income, the pay gap between women and men, and the minimum wage with the next announced rate. Each says in plain words what it means ("Half of Malaysian employees earn less than this"). |
+
+**Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share**.
+
+**Footer:** data sources, "Not financial advice", and a **Privacy** link to the same popup.
+
+### Verdict levels
+
+The verdict uses your rank among people **your age** when an age is entered, and among all Malaysian employees otherwise. That's fairer to young workers, who usually earn less.
+
+| People who earn less than you (out of 100) | English | Malay |
+|---|---|---|
+| 90 or more | Power lah. | Power lah. |
+| 70 to 89 | Steady lah. | Steady je. |
+| 40 to 69 | Okay lah. | Okay je. |
+| 20 to 39 | Getting there. | Sikit lagi. |
+| Under 20 | Slowly, slowly. | Perlahan-lahan. |
+| No salary entered | Jom check. | Jom semak. |
+
+People under 40 in the bottom two levels also see "Pay usually keeps rising until your early 40s."
+
+## Privacy
+
+The popup lists five points. Each is true of the code, and must stay true:
+
+1. **Worked out on your device.** There is no backend. Age, salary and EPF balance are never sent anywhere.
+2. **The data comes with the page.** DOSM and KWSP figures are bundled as JSON at build time. The page makes no requests while you type, and no third-party requests at all. The font is bundled too.
+3. **Nothing is saved.** The only thing in `localStorage` is the language (`okaytak.lang`).
+4. **No tracking.** No analytics, ads, cookies or third-party scripts.
+5. **Sharing is your choice.** **Share** puts age, salary and language after `#` in the link (`#s=3500&l=en&a=30`); browsers don't send that part to the server. The page reads them once on load, then removes them from the address bar. The EPF balance is never in the link.
+
+The popup ends with a check anyone can do: turn off the internet after the page loads, and everything still works.
+
+The hosting service still sees normal page loads (IP address, browser), so the wording avoids claiming "we collect nothing at all".
+
+## Stack
+
+Vite, Svelte 5 and TypeScript. Plain CSS. The font, Plus Jakarta Sans, is bundled with the app (`@fontsource-variable/plus-jakarta-sans`) and used for everything at normal width: no stretched type. Vitest for the calculations.
+
+## Commands
+
+```bash
+npm install
+npm run dev      # local server at http://localhost:5173
+npm test         # calculation tests
+npm run check    # type checks
+npm run build    # static site in dist/
+npm run data     # refresh src/data/hies.json and wages.json from OpenDOSM
+```
+
+`dist/` can be hosted on any static host. `vite.config.ts` sets `base: './'`, so the build works in a subfolder (`https://<user>.github.io/<repo>/`) as well as on its own domain.
+
+## Deploying to GitHub Pages
+
+`.github/workflows/deploy.yml` runs on every push to `main` (or by hand from the Actions tab). It installs, runs `npm run check` and `npm test`, builds, and publishes `dist/`. A failing check or test stops the deploy.
+
+One-time setup:
+
+1. Push the project to a **public** GitHub repository (Pages is free for public repos).
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main`. The site appears at `https://<user>.github.io/<repo>/`.
+
+For a custom domain, add it under **Settings → Pages** and point your DNS at GitHub; HTTPS is included.
+
+## Data
+
+The data is bundled into the app at build time. The browser never calls DOSM or KWSP.
+
+| File | Source | How it's updated |
+|---|---|---|
+| `src/data/wages.json` | Salaries & Wages Survey via [OpenDOSM](https://open.dosm.gov.my/data-catalogue/wages_age), which covers **full-time paid employees who are Malaysian citizens** (not the self-employed, gig or part-time workers, or foreign workers; the page says "Malaysian employees", never "workers"): national median and mean, 10 age groups (15–19 to 60–64), men and women | `npm run data` |
+| `src/data/hies.json` | Household Income Survey via [OpenDOSM](https://open.dosm.gov.my): national median and mean household income | `npm run data` |
+| `src/data/income-groups.json` | B40/M40/T20 cut-offs from the Household Income Survey Report | By hand |
+| `src/data/minimum-wage.json` | Minimum wage RM1,700 (Minimum Wages Order 2024), and RM2,000 from June 2027 as announced in Budget 2027 (not yet gazetted) | By hand, when a new order is gazetted |
+| `src/data/epf-basic-savings.json` | Basic Savings in Akaun Persaraan for each age from 18 to 60, for the current year, from [KWSP's i-Invest page](https://www.kwsp.gov.my/en/member/savings/i-invest) | By hand, every January |
+
+Each file has a `verified` flag. While it is `false`, the footer says that figure is still being checked. Set it to `true` once the figures match the published report.
+
+### EPF Basic Savings: yearly update
+
+KWSP's [Retirement Income Adequacy framework](https://www.kwsp.gov.my/en/w/epf-releases-belanjawanku-2024/2025-and-retirement-income-adequacy-framework) raises the Basic Savings level at age 60 every 1 January:
+
+| From | Level at 60 |
+|---|---|
+| 1 January 2026 (in the app now) | RM270,000 |
+| 1 January 2027 | RM300,000 |
+| 1 January 2028 | RM330,000 |
+| 1 January 2029 | RM360,000 |
+| 1 January 2030 | RM390,000 |
+
+Each January, copy the new table for all ages from KWSP's i-Invest page into `epf-basic-savings.json`, and update `year`, `effectiveFrom` and `checkedOn`. Don't use the press release's Table 1: it shows the final 2030 levels, not the current ones. kwsp.gov.my blocks scripts (HTTP 403), so this has to be done by hand in a browser.
+
+### How the ranks are estimated
+
+DOSM publishes a median and a mean for each survey, not the full distribution. `src/lib/calc.ts` models pay as lognormal, using the median for its centre and the mean/median ratio for its spread. "Top 23%", "out-earn 62 in 100" and the age group's middle half come from that model, so they are estimates. The page says so.
+
+## Layout
+
+```
+src/
+  App.svelte              form panel beside the result cards
+  app.css                 colours, type and shared card classes
+  components/
+    IncomeForm            form, phone collapse and summary, privacy link
+    Verdict               yellow verdict band
+    SalaryCard            Top x% and the 100-dot grid
+    AgeCard               age-group rank and middle-half strip
+    EpfCard               EPF above/below Basic Savings
+    GroupsCard            B40/M40/T20 explainer
+    FactsCard             Malaysia in numbers
+    PrivacyDialog         privacy popup (sheet on phones)
+    SiteHeader, SiteFooter
+  lib/calc.ts             percentile maths, verdict levels, EPF lookup (tested)
+  lib/state.svelte.ts     page state, language, share links
+  lib/i18n/en.ts, ms.ts   all page text
+  data/                   bundled DOSM, KWSP and minimum wage figures
+scripts/fetch-dosm.mjs    refreshes src/data/hies.json and wages.json
+```
+
+On a wide screen the form sits on the left and stays in view while the results scroll. The cards are in two columns, with "Malaysia in numbers" across the full width. Below 1100px the cards stack in one column, and below 760px the form goes above the results.

@@ -1,0 +1,15 @@
+{
+  "source": "Minimum Wages Order 2024, P.U.(A) 376/2024",
+  "sourceUrl": "https://www.skrine.com/insights/alerts/december-2024/minimum-wages-order-2024-gazetted",
+  "monthly": 1700,
+  "effectiveFrom": "2025-02-01",
+  "verified": true,
+  "checkedOn": "2026-12-21",
+  "note": "Entered by hand. RM1,700 from 1 Feb 2025 (1 Aug 2025 for employers with fewer than five workers).",
+  "next": {
+    "monthly": 2000,
+    "from": "2027-06",
+    "status": "Announced in Budget 2027 on 9 Oct 2026; not yet gazetted. Firms with annual sales under RM50 million exempt for now.",
+    "sourceUrl": "https://www.nst.com.my/amp/news/nation/2026/10/1551498/2027-budget-minimum-wage-raised-rm2000-june"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "source": "DOSM, Household Income Survey Report 2024",
+  "year": 2024,
+  "verified": false,
+  "note": "Widely quoted cut-offs. Check against the DOSM report and set verified to true.",
+  "b40Below": 5860,
+  "t20From": 12680
+}

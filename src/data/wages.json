@@ -1,0 +1,92 @@
+{
+  "source": "Department of Statistics Malaysia (DOSM), Salaries & Wages Survey, via OpenDOSM",
+  "sourceUrl": "https://open.dosm.gov.my/data-catalogue/wages_age",
+  "year": 2025,
+  "verified": true,
+  "fetchedAt": "2026-12-21",
+  "coverage": "Full-time paid employees who are Malaysian citizens, aged 15 to 64, monthly salaries and wages in their main job",
+  "median": 2940,
+  "mean": 3803,
+  "ageGroups": [
+    {
+      "label": "15–19",
+      "from": 15,
+      "to": 19,
+      "median": 1776,
+      "mean": 2194
+    },
+    {
+      "label": "20–24",
+      "from": 20,
+      "to": 24,
+      "median": 1931,
+      "mean": 2378
+    },
+    {
+      "label": "25–29",
+      "from": 25,
+      "to": 29,
+      "median": 2285,
+      "mean": 3011
+    },
+    {
+      "label": "30–34",
+      "from": 30,
+      "to": 34,
+      "median": 2884,
+      "mean": 3456
+    },
+    {
+      "label": "35–39",
+      "from": 35,
+      "to": 39,
+      "median": 3433,
+      "mean": 4168
+    },
+    {
+      "label": "40–44",
+      "from": 40,
+      "to": 44,
+      "median": 3826,
+      "mean": 4594
+    },
+    {
+      "label": "45–49",
+      "from": 45,
+      "to": 49,
+      "median": 3745,
+      "mean": 4747
+    },
+    {
+      "label": "50–54",
+      "from": 50,
+      "to": 54,
+      "median": 3437,
+      "mean": 4783
+    },
+    {
+      "label": "55–59",
+      "from": 55,
+      "to": 59,
+      "median": 3222,
+      "mean": 4630
+    },
+    {
+      "label": "60–64",
+      "from": 60,
+      "to": 64,
+      "median": 2663,
+      "mean": 3449
+    }
+  ],
+  "bySex": {
+    "male": {
+      "median": 3014,
+      "mean": 3921
+    },
+    "female": {
+      "median": 2788,
+      "mean": 3635
+    }
+  }
+}
