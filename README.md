@@ -37,9 +37,35 @@ Front end only. Everything is calculated in the browser.
 | **B40, M40 and T20** | Explains that these are household-income groups, and which group you'd be in if your salary were your household's only income. Never shown as a rank. |
 | **Malaysia in numbers** | Typical (median) monthly salary, typical household income, the pay gap between women and men, and the minimum wage with the next announced rate. Each says in plain words what it means ("Half of Malaysian employees earn less than this"). |
 
-**Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share**.
+**Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share** (with a share icon), which opens the share popup.
 
-**Footer:** data sources, "Not financial advice", and a **Privacy** link to the same popup.
+**Footer:** data sources, "Not financial advice", and a **Privacy** link to the privacy popup.
+
+### Share
+
+**Share** in the header opens a popup that turns the result into a picture to post, and invites others to try the site.
+
+**The picture** (1080×1350 PNG, portrait for WhatsApp, Instagram and stories) is drawn on a canvas in the browser and updates as options are ticked:
+
+| Option | Default | On the picture |
+|---|---|---|
+| My salary rank | On | "Top 40%" of Malaysian employees |
+| My rank for my age | On (greyed out without an age) | "Top 37%" of 30–34-year-olds |
+| EPF above or below target | On (greyed out without an EPF balance, with a hint to enter one) | An "Above target" or "Below target" pill, with no amounts |
+| Show my salary amount | Off | "RM3,500 a month" next to the salary rank |
+
+Every picture also has the logo, tagline, the verdict word ("Okay lah."), "Estimates from DOSM 2025 data. Try yours at" and the site address.
+
+**Buttons:**
+
+| Button | What it does |
+|---|---|
+| **Share** / **Kongsi** | Sends the picture and the site link together through the phone's share sheet, with "Where's your pay at in Malaysia? Try OkayTak?". Where a browser can't share files (most desktops), it saves the picture and copies the link instead. With no salary entered, it shares just the link. |
+| **Save image** / **Simpan gambar** | Downloads `okaytak.png` only |
+
+**The link is only the site address.** It's for inviting others, so it never carries the user's numbers. Some apps (Instagram, for example) drop the text and keep only the picture, which is why the address is also printed on it.
+
+Choices are remembered while the page stays open, and reset to the defaults on reload. The code is in `ShareDialog.svelte` (popup and buttons) and `lib/shareImage.ts` (drawing).
 
 ### Verdict levels
 
@@ -64,7 +90,7 @@ The popup lists five points. Each is true of the code, and must stay true:
 2. **The data comes with the page.** DOSM and KWSP figures are bundled as JSON at build time. The page makes no requests while you type, and no third-party requests at all. The font is bundled too.
 3. **Nothing is saved.** The only thing in `localStorage` is the language (`okaytak.lang`).
 4. **No tracking.** No analytics, ads, cookies or third-party scripts.
-5. **Sharing is your choice.** **Share** puts age, salary and language after `#` in the link (`#s=3500&l=en&a=30`); browsers don't send that part to the server. The page reads them once on load, then removes them from the address bar. The EPF balance is never in the link.
+5. **Sharing is your choice.** The share picture is drawn in the browser with only the parts the user ticks; nothing is uploaded to make it, and it only leaves the device if the user shares or saves it. The shared link is just the site address and never carries the user's numbers. See [Share](#share).
 
 The popup ends with a check anyone can do: turn off the internet after the page loads, and everything still works.
 
@@ -146,9 +172,11 @@ src/
     GroupsCard            B40/M40/T20 explainer
     FactsCard             Malaysia in numbers
     PrivacyDialog         privacy popup (sheet on phones)
-    SiteHeader, SiteFooter
+    ShareDialog           share popup: picture preview, tick boxes, Share and Save image
+    SiteHeader, SiteFooter   header (logo, tagline, EN/BM, Share) and footer
   lib/calc.ts             percentile maths, verdict levels, EPF lookup (tested)
-  lib/state.svelte.ts     page state, language, share links
+  lib/state.svelte.ts     page state and language
+  lib/shareImage.ts       draws the 1080×1350 result image on a canvas
   lib/i18n/en.ts, ms.ts   all page text
   data/                   bundled DOSM, KWSP and minimum wage figures
 scripts/fetch-dosm.mjs    refreshes src/data/hies.json and wages.json

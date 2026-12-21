@@ -1,26 +1,5 @@
 <script lang="ts">
   import { app } from '../lib/state.svelte';
-
-  let status = $state('');
-
-  async function share() {
-    const url = app.shareUrl();
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: app.t.pageTitle, url });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      status = app.t.shareCopied;
-      setTimeout(() => (status = ''), 2500);
-    } catch {
-      window.prompt(app.t.shareNote, url);
-    }
-  }
 </script>
 
 <header class="wrap bar">
@@ -34,7 +13,7 @@
       <button type="button" aria-pressed={app.lang === 'ms'} onclick={() => app.setLang('ms')}>BM</button>
     </div>
     <a class="link" href="#sources">{app.t.sources}</a>
-    <button type="button" class="share" onclick={share} aria-describedby="share-note">
+    <button type="button" class="share" aria-haspopup="dialog" onclick={() => (app.shareOpen = true)}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
         <circle cx="18" cy="5" r="3" />
         <circle cx="6" cy="12" r="3" />
@@ -43,8 +22,6 @@
       </svg>
       {app.t.share}
     </button>
-    <span class="visually-hidden" id="share-note">{app.t.shareNote}</span>
-    <span class="status" role="status">{status}</span>
   </div>
 </header>
 
@@ -152,14 +129,5 @@
     color: var(--cream);
     font-weight: 700;
     cursor: pointer;
-  }
-  .status {
-    position: absolute;
-    right: 0;
-    top: 100%;
-    margin-top: 6px;
-    font-size: 13px;
-    color: var(--yellow);
-    white-space: nowrap;
   }
 </style>

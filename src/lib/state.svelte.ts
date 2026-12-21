@@ -1,6 +1,6 @@
-// The page's state. Everything stays in this browser tab: the only things kept
-// are the language choice (in localStorage) and, when the user presses Share,
-// their numbers in the link's #fragment, which browsers never send to a server.
+// The page's state. Everything stays in this browser tab: the only thing kept
+// is the language choice (in localStorage). Share makes an image on the device
+// and offers a plain link to the site, which carries none of the user's numbers.
 
 import basicSavings from '../data/epf-basic-savings.json';
 import hies from '../data/hies.json';
@@ -55,6 +55,8 @@ class AppState {
   formCollapsed = $state(false);
   /** The privacy popup, opened from the form and the footer. */
   privacyOpen = $state(false);
+  /** The share popup, opened from the header. */
+  shareOpen = $state(false);
 
   t: Messages = $derived(this.lang === 'ms' ? ms : en);
 
@@ -95,7 +97,6 @@ class AppState {
 
   init() {
     this.lang = storedLang() ?? browserLang();
-    this.readHash();
   }
 
   setLang(lang: Lang) {
@@ -126,24 +127,9 @@ class AppState {
     this.epfText = target ? String(Math.round((target * Math.exp(-0.2 + 0.8 * randomNormal())) / 100) * 100) : '';
   }
 
-  /** A link that reopens the page with these numbers. They sit after #, so they are never sent to a server. */
-  shareUrl(): string {
-    const params = new URLSearchParams({ s: String(this.salary), l: this.lang });
-    if (this.hasAge) params.set('a', String(this.age));
-    return `${location.origin}${location.pathname}#${params}`;
-  }
-
-  private readHash() {
-    if (!location.hash) return;
-    const p = new URLSearchParams(location.hash.slice(1));
-    // Only a shared link carries s=; other fragments (like #sources) are page anchors.
-    if (!p.has('s')) return;
-    const l = p.get('l');
-    this.salaryText = String(parseRinggit(p.get('s') ?? ''));
-    this.ageText = p.get('a') ? String(parseRinggit(p.get('a')!)) : '';
-    if (l === 'en' || l === 'ms') this.lang = l;
-    // Take the numbers out of the address bar once they are loaded.
-    history.replaceState(null, '', location.pathname + location.search);
+  /** The site's own address, with nothing about the user in it: Share's link is for inviting others. */
+  siteUrl(): string {
+    return `${location.origin}${location.pathname}`;
   }
 }
 

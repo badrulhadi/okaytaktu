@@ -6,6 +6,7 @@
   import IncomeForm from './components/IncomeForm.svelte';
   import SalaryCard from './components/SalaryCard.svelte';
   import PrivacyDialog from './components/PrivacyDialog.svelte';
+  import ShareDialog from './components/ShareDialog.svelte';
   import SiteFooter from './components/SiteFooter.svelte';
   import SiteHeader from './components/SiteHeader.svelte';
   import Verdict from './components/Verdict.svelte';
@@ -43,6 +44,7 @@
 
 <SiteFooter />
 <PrivacyDialog />
+<ShareDialog />
 
 <style>
   .top {
