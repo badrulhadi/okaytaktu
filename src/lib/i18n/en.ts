@@ -31,7 +31,7 @@ export const en = {
   headlineAnswer: 'Let’s see.',
   lede: 'See how your pay compares with other Malaysians and check your EPF savings, using official DOSM and KWSP data.',
   privacy: 'Your numbers stay on your device. How?',
-  privacyTitle: 'Your data stays with you',
+  privacyTitle: 'Your numbers stay with you',
   privacyFooter: 'Privacy',
   privacyClose: 'Close',
   privacyPoints: [
@@ -47,7 +47,10 @@ export const en = {
       title: 'Nothing is saved.',
       body: 'We don’t store what you type. Close the tab and it’s gone. The only thing remembered is your language choice.',
     },
-    { title: 'No tracking.', body: 'No analytics, ads, cookies or third-party scripts.' },
+    {
+      title: 'We count visits, without cookies.',
+      body: 'Cloudflare counts page views for us: the page, the site that brought you here, your country, browser and device type, and how fast the page loads. No ads, no cookies, and never the numbers you type.',
+    },
     {
       title: 'Sharing is your choice.',
       body: 'Share makes an image on your device with only the parts you tick, and nothing is uploaded to make it. The link you can copy is just the site address: none of your numbers are in it.',

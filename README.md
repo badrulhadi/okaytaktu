@@ -87,9 +87,9 @@ People under 40 in the bottom two levels also see "Pay usually keeps rising unti
 The popup lists five points. Each is true of the code, and must stay true:
 
 1. **Worked out on your device.** There is no backend. Age, salary and EPF balance are never sent anywhere.
-2. **The data comes with the page.** DOSM and KWSP figures are bundled as JSON at build time. The page makes no requests while you type, and no third-party requests at all. The font is bundled too.
+2. **The data comes with the page.** DOSM and KWSP figures are bundled as JSON at build time. Nothing is looked up while you type. The font is bundled too. The only third-party request is the visit counter in point 4.
 3. **Nothing is saved.** The only thing in `localStorage` is the language (`okaytak.lang`).
-4. **No tracking.** No analytics, ads, cookies or third-party scripts.
+4. **We count visits, without cookies.** Cloudflare Web Analytics records page views: path, referring site, country, browser, device type and load speed. It uses no cookies or `localStorage` and doesn't log query strings. It never gets what the user types. No ads, and no other third-party scripts.
 5. **Sharing is your choice.** The share picture is drawn in the browser with only the parts the user ticks; nothing is uploaded to make it, and it only leaves the device if the user shares or saves it. The shared link is just the site address and never carries the user's numbers. See [Share](#share).
 
 The popup ends with a check anyone can do: turn off the internet after the page loads, and everything still works.
@@ -113,17 +113,37 @@ npm run data     # refresh src/data/hies.json and wages.json from OpenDOSM
 
 `dist/` can be hosted on any static host. `vite.config.ts` sets `base: './'`, so the build works in a subfolder (`https://<user>.github.io/<repo>/`) as well as on its own domain.
 
-## Deploying to GitHub Pages
+## Deploying to Cloudflare Pages
 
-`.github/workflows/deploy.yml` runs on every push to `main` (or by hand from the Actions tab). It installs, runs `npm run check` and `npm test`, builds, and publishes `dist/`. A failing check or test stops the deploy.
+Cloudflare builds and publishes the site from GitHub on every push to `main`. Other branches get their own preview address. A failing check or test stops the deploy.
 
-One-time setup:
+One-time setup in the Cloudflare dashboard:
 
-1. Push the project to a **public** GitHub repository (Pages is free for public repos).
-2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main`. The site appears at `https://<user>.github.io/<repo>/`.
+1. Open **Workers & Pages → Create application**, then the link at the bottom to continue to **Pages**, and choose **Import an existing Git repository**.
+2. Connect GitHub, giving access to this repository only, then select it and choose **Begin setup**.
+3. Fill in the settings below and choose **Save and Deploy**.
 
-For a custom domain, add it under **Settings → Pages** and point your DNS at GitHub; HTTPS is included.
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm run check && npm test && npm run build` |
+| Build output directory | `dist` |
+| Environment variables | None |
+
+The project name becomes the address: `https://<project>.pages.dev`. For a custom domain, open the project's **Custom domains** tab.
+
+Files Cloudflare reads:
+
+| File | Purpose |
+|---|---|
+| `.node-version` | Node version for the build |
+| `public/_headers` | Security policy (the page can only contact its own address and Cloudflare Web Analytics) and long caching for `assets/` |
+| `public/404.html` | Shown for unknown addresses |
+
+**Visitor counts:** after the first deploy, open the project's **Metrics** tab and choose **Enable** under Web Analytics. Cloudflare adds its script on the next deploy, so there is nothing to add to the code. Any other analytics tool needs changes to `public/_headers` and the privacy popup first.
+
+**Until the move is finished**, `.github/workflows/deploy.yml` still publishes to GitHub Pages too. Once the Cloudflare site works, delete that file and turn off Pages in the GitHub repository settings.
 
 ## Data
 

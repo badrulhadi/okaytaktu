@@ -32,7 +32,7 @@ export const ms: Messages = {
   headlineAnswer: 'Jom tengok.',
   lede: 'Bandingkan gaji anda dengan rakyat Malaysia dan semak simpanan KWSP anda, menggunakan data rasmi DOSM dan KWSP.',
   privacy: 'Angka anda kekal dalam peranti anda. Bagaimana?',
-  privacyTitle: 'Data anda kekal bersama anda',
+  privacyTitle: 'Angka anda kekal bersama anda',
   privacyFooter: 'Privasi',
   privacyClose: 'Tutup',
   privacyPoints: [
@@ -48,7 +48,10 @@ export const ms: Messages = {
       title: 'Tiada yang disimpan.',
       body: 'Kami tidak menyimpan apa yang anda taip. Tutup tab dan semuanya hilang. Hanya pilihan bahasa anda diingati.',
     },
-    { title: 'Tiada penjejakan.', body: 'Tiada analitik, iklan, kuki atau skrip pihak ketiga.' },
+    {
+      title: 'Kami mengira lawatan, tanpa kuki.',
+      body: 'Cloudflare mengira paparan halaman untuk kami: halaman itu, laman yang membawa anda ke sini, negara, pelayar dan jenis peranti anda, serta kelajuan halaman dimuatkan. Tiada iklan, tiada kuki, dan tidak sekali-kali angka yang anda taip.',
+    },
     {
       title: 'Berkongsi ialah pilihan anda.',
       body: 'Kongsi membuat gambar dalam peranti anda dengan bahagian yang anda tandakan sahaja, dan tiada apa dimuat naik untuk membuatnya. Pautan yang boleh disalin hanyalah alamat laman: tiada angka anda di dalamnya.',
