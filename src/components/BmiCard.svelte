@@ -1,20 +1,17 @@
 <script lang="ts">
   import { app, body } from '../lib/state.svelte';
 
-  const max = $derived(Math.max(...(app.bmiBands ?? []).map((b) => b.share), 0.01));
+  const max = $derived(Math.max(...app.bmiBands.map((b) => b.share)));
 </script>
 
 <article class="card">
   <div class="card-head">
     <h2 class="kicker">{app.t.bmiKicker}</h2>
-    {#if app.bmiBands}<span class="note">NCD-RisC {body.bmi.year}</span>{/if}
+    <span class="note">NCD-RisC {body.bmi.year}</span>
   </div>
 
-  {#if app.isMinor}
-    <p class="who">{app.t.bmiMinor}</p>
-  {:else if !app.bmiValue}
+  {#if !app.bmiValue}
     <p class="who">{app.t.bmiNeed}</p>
-    <button type="button" class="add" onclick={() => app.openBody()}>{app.t.bodyAdd}</button>
   {:else}
     <p class="big">{app.bmiValue.toFixed(1)}</p>
     <p class="who">{app.t.bmiCategories[app.bmiCat]}</p>
@@ -22,21 +19,19 @@
       <p class="line">{app.t.bmiRange(app.normalWeight.low, app.normalWeight.high)}</p>
     {/if}
 
-    {#if app.sex && app.bmiBands}
-      <div class="bands">
-        <h3>{app.t.bmiBandsTitle(app.sex)}</h3>
-        <ul>
-          {#each app.bmiBands as b, i (b.from)}
-            <li class:mine={i === app.bmiBand}>
-              <span>{app.t.bmiBandLabel(b.from, b.to)}</span>
-              <span class="bar" aria-hidden="true"><i style:width="{(b.share / max) * 100}%"></i></span>
-              <span class="share">{Math.round(b.share * 100)}%</span>
-              <span class="mark">{i === app.bmiBand ? app.t.you : ''}</span>
-            </li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
+    <div class="bands">
+      <h3>{app.t.bmiBandsTitle(app.sex)}</h3>
+      <ul>
+        {#each app.bmiBands as b, i (b.from)}
+          <li class:mine={i === app.bmiBand}>
+            <span>{app.t.bmiBandLabel(b.from, b.to)}</span>
+            <span class="bar" aria-hidden="true"><i style:width="{(b.share / max) * 100}%"></i></span>
+            <span class="share">{Math.round(b.share * 100)}%</span>
+            <span class="mark">{i === app.bmiBand ? app.t.you : ''}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
     <p class="note">{app.t.bmiNote}</p>
   {/if}
 </article>

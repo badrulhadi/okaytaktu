@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatRinggit } from '../lib/calc';
   import { canvasToFile, drawShareCard, loadImageFonts, type ShareCard, type ShareRow } from '../lib/shareImage';
-  import { app, wages } from '../lib/state.svelte';
+  import { app, body, SHOW_VERDICT, wages } from '../lib/state.svelte';
 
   let dialog: HTMLDialogElement;
   let canvas = $state<HTMLCanvasElement>();
@@ -10,11 +10,13 @@
   let fontsReady: Promise<void> | null = null;
 
   // What goes on the image. Ranks and the EPF status are on by default (EPF
-  // only shows above/below target, never the balance); the salary amount is
-  // the most personal, so the user has to tick it.
+  // only shows above/below target, never the balance). The salary amount and
+  // BMI are the most personal, so the user has to tick them.
   let withSalary = $state(true);
   let withAge = $state(true);
   let withEpf = $state(true);
+  let withHeight = $state(true);
+  let withBmi = $state(false);
   let withAmount = $state(false);
 
   const canAge = $derived(!!app.ageGroup);
@@ -37,11 +39,16 @@
         pill: above ? 'above' : 'below',
       });
     }
+    if (withHeight) rows.push({ big: app.t.heightBig(app.heightOutOf100), label: app.t.imgHeight(app.sex) });
+    if (withBmi) rows.push({ big: `BMI ${app.bmiValue.toFixed(1)}`, label: app.t.bmiCategories[app.bmiCat] });
+    const sources: string[] = [];
+    if (withSalary || withAge) sources.push(`DOSM ${wages.year}`);
+    if (withHeight) sources.push(`NHMS ${body.height.year}`);
     return {
       tagline: app.t.tagline,
-      verdict: app.t.verdict[app.verdict],
+      verdict: SHOW_VERDICT ? app.t.verdict[app.verdict] : null,
       rows,
-      footer: app.t.imgFooter(wages.year),
+      footer: app.t.imgFooter(sources),
       url: site,
     };
   });
@@ -59,7 +66,7 @@
 
   // Redraw the preview whenever the choices, language or numbers change.
   $effect(() => {
-    if (!app.shareOpen || !app.hasSalary || !canvas) return;
+    if (!app.shareOpen || !app.formValid || !canvas) return;
     const c = card;
     const target = canvas;
     fontsReady ??= loadImageFonts();
@@ -113,7 +120,7 @@
    */
   async function shareAll() {
     const url = app.siteUrl();
-    const file = app.hasSalary ? await imageFile() : null;
+    const file = app.formValid ? await imageFile() : null;
     if (navigator.share) {
       const data: ShareData = file ? { files: [file], text: `${app.t.shareText} ${url}` } : { text: app.t.shareText, url };
       if (!navigator.canShare || navigator.canShare(data)) {
@@ -144,7 +151,7 @@
       <button type="button" class="close" aria-label={app.t.privacyClose} onclick={() => (app.shareOpen = false)}>✕</button>
     </div>
 
-    {#if app.hasSalary}
+    {#if app.formValid}
       <p class="intro">{app.t.shareIntro}</p>
       <div class="body">
         <canvas bind:this={canvas} class="preview" aria-label={app.t.sharePreview}></canvas>
@@ -155,16 +162,18 @@
             <input type="checkbox" checked={withEpf && canEpf} onchange={(e) => (withEpf = e.currentTarget.checked)} disabled={!canEpf} />
             <span>{app.t.shareEpf}{#if !canEpf}<small>{app.t.shareEpfNeed}</small>{/if}</span>
           </label>
+          <label><input type="checkbox" bind:checked={withHeight} /> {app.t.shareHeight}</label>
+          <label><input type="checkbox" bind:checked={withBmi} /> {app.t.shareBmi}</label>
           <label><input type="checkbox" bind:checked={withAmount} /> {app.t.shareAmount}</label>
         </fieldset>
       </div>
     {:else}
-      <p class="intro">{app.t.shareNeedSalary}</p>
+      <p class="intro">{app.t.shareNeedForm}</p>
     {/if}
 
     <div class="actions">
       <button type="button" class="primary" onclick={shareAll}>{app.t.share}</button>
-      {#if app.hasSalary}
+      {#if app.formValid}
         <button type="button" class="secondary" onclick={saveImage}>{app.t.shareSave}</button>
       {/if}
     </div>

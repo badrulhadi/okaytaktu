@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { formatRinggit } from '../lib/calc';
-  import { app } from '../lib/state.svelte';
+  import { formatRinggit, LIMITS } from '../lib/calc';
+  import { app, type Field } from '../lib/state.svelte';
 
   // The collapse only applies on phones (see the media query below); on wider
   // screens the form is always open beside the results.
@@ -14,10 +14,45 @@
     ].filter(Boolean),
   );
 
+  const FIELDS: Field[] = ['age', 'height', 'weight', 'salary', 'epf'];
+
+  /** What is wrong with each field; empty when it is fine. */
+  const errors: Record<Field, string> = $derived.by(() => {
+    const t = app.t;
+    const { age, height, weight, salary, epf } = LIMITS;
+    const check = (field: Field, text: string, label: string, min: string, max: string) =>
+      app.valid[field] ? '' : text.trim() ? t.errRange(label, min, max) : t.errEmpty(label);
+    return {
+      age: check('age', app.ageText, t.age, `${age.min}`, `${age.max}`),
+      height: check('height', app.heightText, t.height, `${height.min}`, `${height.max} cm`),
+      weight: check('weight', app.weightText, t.weight, `${weight.min}`, `${weight.max} kg`),
+      salary: check('salary', app.salaryText, t.salary, formatRinggit(salary.min), formatRinggit(salary.max)),
+      epf: app.valid.epf ? '' : t.errEpf(formatRinggit(epf.max)),
+    };
+  });
+
+  // A message appears on leaving a field, not while typing, and goes as soon as it's fixed.
+  let flagged = $state<Partial<Record<Field, boolean>>>({});
+  const shown = (f: Field) => (flagged[f] ? errors[f] : '');
+  const watch = (f: Field) => ({
+    onblur: () => (flagged[f] = !!errors[f]),
+    oninput: () => {
+      if (app.valid[f]) flagged[f] = false;
+    },
+    'aria-invalid': !!shown(f),
+  });
+
   let editButton: HTMLButtonElement | undefined = $state();
   let ageInput: HTMLInputElement | undefined = $state();
 
   async function collapse() {
+    // Done needs every field right: show what isn't, and go to the first one.
+    for (const f of FIELDS) flagged[f] = !!errors[f];
+    const first = FIELDS.find((f) => errors[f]);
+    if (first) {
+      document.getElementById(first)?.focus();
+      return;
+    }
     app.formCollapsed = true;
     await tick();
     editButton?.focus();
@@ -29,7 +64,11 @@
   }
 </script>
 
-<form class="panel" class:collapsed={app.formCollapsed} aria-labelledby="page-title" onsubmit={(e) => e.preventDefault()}>
+{#snippet error(f: Field)}
+  <span class="error" id="{f}-error" role="alert">{shown(f)}</span>
+{/snippet}
+
+<form class="panel" class:collapsed={app.formCollapsed} aria-labelledby="page-title" novalidate onsubmit={(e) => e.preventDefault()}>
   <div class="intro">
     <h1 id="page-title">{app.t.headline} <span>{app.t.headlineAnswer}</span></h1>
     <p>{app.t.lede}</p>
@@ -57,66 +96,63 @@
   </button>
 
   <div class="fields" id="form-fields">
-    <!-- Age and salary share a row on phones; stacked on wider screens. -->
-    <div class="pair">
-    <div class="field age">
-      <label for="age">{app.t.age}</label>
-      <input id="age" class="plain" type="text" inputmode="numeric" autocomplete="off" maxlength="3" bind:this={ageInput} bind:value={app.ageText} />
+    <div class="row about">
+      <div class="field">
+        <label for="age">{app.t.age}</label>
+        <input id="age" class="plain" type="text" inputmode="numeric" autocomplete="off" maxlength="3" required aria-describedby="age-error" bind:this={ageInput} bind:value={app.ageText} {...watch('age')} />
+      </div>
+      <fieldset>
+        <legend>{app.t.sex}</legend>
+        <div class="seg">
+          {#each ['male', 'female'] as const as s (s)}
+            <label class:on={app.sex === s}>
+              <input type="radio" name="sex" value={s} required bind:group={app.sex} />
+              {app.t.sexes[s]}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+      {@render error('age')}
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="height">{app.t.height}</label>
+        <div class="money unit" class:bad={shown('height')}>
+          <input id="height" type="text" inputmode="decimal" autocomplete="off" maxlength="6" required aria-describedby="height-error" bind:value={app.heightText} {...watch('height')} />
+          <span>cm</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="weight">{app.t.weight}</label>
+        <div class="money unit" class:bad={shown('weight')}>
+          <input id="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="6" required aria-describedby="weight-error" bind:value={app.weightText} {...watch('weight')} />
+          <span>kg</span>
+        </div>
+      </div>
+      {@render error('height')}
+      {@render error('weight')}
     </div>
 
     <div class="field">
       <label for="salary">{app.t.salary}</label>
-      <div class="money">
+      <div class="money" class:bad={shown('salary')}>
         <span aria-hidden="true">RM</span>
-        <input id="salary" type="text" inputmode="numeric" autocomplete="off" bind:value={app.salaryText} aria-describedby="salary-help" />
+        <input id="salary" type="text" inputmode="numeric" autocomplete="off" required bind:value={app.salaryText} aria-describedby="salary-help salary-error" {...watch('salary')} />
       </div>
+      {@render error('salary')}
       <span class="help" id="salary-help">{app.t.salaryHelp}</span>
-    </div>
     </div>
 
     <div class="field">
       <label for="epf">{app.t.epf}</label>
-      <div class="money">
+      <div class="money" class:bad={shown('epf')}>
         <span aria-hidden="true">RM</span>
-        <input id="epf" type="text" inputmode="numeric" autocomplete="off" bind:value={app.epfText} aria-describedby="epf-help" />
+        <input id="epf" type="text" inputmode="numeric" autocomplete="off" bind:value={app.epfText} aria-describedby="epf-help epf-error" {...watch('epf')} />
       </div>
+      {@render error('epf')}
       <span class="help" id="epf-help">{app.t.epfHelp}</span>
     </div>
-
-    <!-- Folded by default so the form stays short. -->
-    <details class="body" bind:open={app.bodyOpen}>
-      <summary>{app.t.bodySection}</summary>
-      <div class="body-fields">
-        <fieldset aria-describedby="sex-help">
-          <legend>{app.t.sex}</legend>
-          <div class="seg">
-            {#each ['male', 'female'] as const as s (s)}
-              <label class:on={app.sex === s}>
-                <input type="radio" name="sex" value={s} bind:group={app.sex} />
-                {app.t.sexes[s]}
-              </label>
-            {/each}
-          </div>
-          <span class="help" id="sex-help">{app.t.sexHelp}</span>
-        </fieldset>
-        <div class="measures">
-          <div class="field">
-            <label for="height">{app.t.height}</label>
-            <div class="money unit">
-              <input id="height" type="text" inputmode="decimal" autocomplete="off" maxlength="6" bind:value={app.heightText} />
-              <span>cm</span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="weight">{app.t.weight}</label>
-            <div class="money unit">
-              <input id="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="6" bind:value={app.weightText} />
-              <span>kg</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </details>
 
     <div class="buttons">
       <button type="button" class="random" onclick={() => app.randomize()}>{app.t.random}</button>
@@ -219,31 +255,11 @@
   .money input:focus-visible {
     outline: none;
   }
-  .age .plain {
-    width: 96px;
-  }
   .plain {
+    width: 100%;
     padding: 0 12px;
     font-size: 20px;
     font-weight: 800;
-  }
-  .body {
-    border-block: 1px solid var(--navy-line);
-    padding-block: 8px;
-  }
-  summary {
-    min-height: 28px;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 28px;
-    color: var(--yellow);
-    cursor: pointer;
-  }
-  .body-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-block: 8px 4px;
   }
   fieldset {
     margin: 0;
@@ -256,21 +272,36 @@
     font-weight: 700;
     font-size: 14px;
   }
-  .seg,
-  .measures {
+  .row,
+  .seg {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 4px 8px;
   }
-  .seg {
-    margin-bottom: 4px;
+  .about {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .error {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffb39c;
+  }
+  .row .error {
+    grid-column: 1 / -1;
+  }
+  .error:empty {
+    display: none;
+  }
+  .bad,
+  .plain[aria-invalid='true'] {
+    border-color: var(--orange);
   }
   .seg label {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
+    height: 48px;
     border: 2px solid var(--navy-line);
     border-radius: 10px;
     cursor: pointer;
@@ -340,8 +371,7 @@
   .privacy:hover {
     color: var(--yellow);
   }
-  .fields,
-  .pair {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -369,28 +399,21 @@
     .fields {
       gap: 10px;
     }
-    .pair {
-      display: grid;
-      grid-template-columns: 72px minmax(0, 1fr);
-      align-items: start;
-      gap: 10px;
-    }
-    label {
+    label,
+    legend {
       font-size: 13px;
     }
     .field {
       gap: 3px;
     }
     .money,
-    .plain {
+    .plain,
+    .seg label {
       height: 42px;
     }
     .money input,
     .plain {
       font-size: 17px;
-    }
-    .age .plain {
-      width: 100%;
     }
     .random,
     .reset {

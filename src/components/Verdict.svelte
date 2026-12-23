@@ -3,15 +3,15 @@
 </script>
 
 <section class="verdict" aria-live="polite">
-  <span class="word">{app.hasSalary ? app.t.verdict[app.verdict] : app.t.verdictNone}</span>
+  <span class="word">{app.hasVerdict ? app.t.verdict[app.verdict] : app.t.verdictNone}</span>
   <p>
-    {app.hasSalary
+    {app.hasVerdict
       ? app.t.verdictSummary(
           app.salaryOutOf100,
           app.ageGroup ? { n: app.ageOutOf100, label: app.ageGroup.label } : null,
         )
-      : app.t.verdictEmpty}
-    {#if app.hasSalary && app.verdictRising}
+      : app.t.verdictNeed}
+    {#if app.hasVerdict && app.verdictRising}
       <span class="rising">{app.t.verdictRising}</span>
     {/if}
   </p>

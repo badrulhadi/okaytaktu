@@ -2,8 +2,8 @@ import type { BmiCategory, IncomeGroup, Sex, VerdictLevel } from '../calc';
 
 export const en = {
   htmlLang: 'en',
-  pageTitle: 'OkayTak? Where’s your pay at in Malaysia',
-  tagline: 'Where’s your pay at in Malaysia',
+  pageTitle: 'OkayTak? Where do you stand in Malaysia?',
+  tagline: 'Where do you stand in Malaysia?',
   languageGroup: 'Language',
   sources: 'Sources',
   share: 'Share',
@@ -13,23 +13,28 @@ export const en = {
   shareAge: 'My rank for my age',
   shareEpf: 'EPF above or below target',
   shareEpfNeed: 'Enter your EPF balance to include this',
+  shareHeight: 'My height rank',
+  shareBmi: 'Show my BMI',
   shareAmount: 'Show my salary amount',
   sharePreview: 'Preview of the image you will share',
   shareSave: 'Save image',
   shareCopied: 'Link copied',
   shareSavedCopied: 'Image saved and link copied. Paste the link with the image.',
   shareLinkNote: 'The link is just the site address, for others to try. None of your numbers are in it.',
-  shareNeedSalary: 'Enter your salary to make a result image. You can still share the link.',
-  shareText: 'Where’s your pay at in Malaysia? Try OkayTak?',
+  shareNeedForm: 'Complete the form to make a result image. You can still share the link.',
+  shareText: 'Where do you stand in Malaysia? Try OkayTak?',
   imgAmount: (amount: string) => `${amount} a month`,
   imgEpfAbove: 'Above my EPF Basic Savings target',
   imgEpfBelow: 'Below my EPF Basic Savings target',
   imgEpfFor: (age: number) => `for age ${age}`,
-  imgFooter: (year: number) => `Estimates from DOSM ${year} data. Try yours at`,
+  imgHeight: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} are shorter than me`,
+  /** Names only the surveys behind what is on the image; none for EPF or BMI alone. */
+  imgFooter: (sources: string[]) =>
+    sources.length ? `Estimates from ${sources.join(' and ')} data. Try yours at` : 'Try yours at',
 
   headline: 'Are you doing okay?',
   headlineAnswer: 'Let’s see.',
-  lede: 'See how your pay compares with other Malaysians and check your EPF savings, using official DOSM and KWSP data.',
+  lede: 'See how your pay, EPF savings, height and BMI compare, using Malaysian data from DOSM, KWSP and the Ministry of Health.',
   privacy: 'Your numbers stay on your device. How?',
   privacyTitle: 'Your numbers stay with you',
   privacyFooter: 'Privacy',
@@ -58,6 +63,9 @@ export const en = {
   ],
   privacyCheck: 'Want to check? Turn off your internet after the page loads. Everything still works.',
 
+  errRange: (field: string, min: string, max: string) => `${field} must be from ${min} to ${max}.`,
+  errEmpty: (field: string) => `Enter your ${field.toLowerCase()}.`,
+  errEpf: (max: string) => `Enter a balance up to ${max}, or leave it empty.`,
   reset: 'Reset',
   formDone: 'Done',
   formEdit: 'Edit',
@@ -86,6 +94,7 @@ export const en = {
     return `You out-earn ${list}.`;
   },
   verdictEmpty: 'Enter your salary to see where you stand.',
+  verdictNeed: 'Enter your age and salary to see where you stand.',
 
   top: (top: string) => `Top ${top}%`,
   you: 'You',
@@ -102,8 +111,7 @@ export const en = {
 
   ageKicker: 'Your age group',
   ageWho: (label: string) => `of ${label}-year-olds`,
-  ageNone: 'Add your age to compare with people your age.',
-  ageOutOfRange: 'DOSM salary data covers ages 15 to 64 only.',
+  ageNone: 'Enter your age to compare with people your age.',
   ageTypical: 'Midpoint',
   ageMiddleFromMin: (label: string, min: string, high: string) =>
     `Half of ${label}-year-olds earn between about the minimum wage (${min}) and ${high}. A quarter earn more.`,
@@ -131,8 +139,8 @@ export const en = {
   factMinWageNote: 'The lowest monthly pay an employer can legally give.',
   factMinWageNext: (amount: string, when: string) => `Rising to ${amount} from ${when} (Budget 2027; smaller firms exempt for now).`,
 
-  epf: 'EPF Akaun Persaraan',
-  epfHelp: 'Optional. Your Akaun Persaraan balance in the KWSP app, not your total savings.',
+  epf: 'EPF Akaun Persaraan (optional)',
+  epfHelp: 'Your balance in the KWSP app, not your total savings. Leave it empty if you have no EPF.',
   epfKicker: 'EPF Basic Savings',
   epfAboveTitle: 'Above target',
   epfBelowTitle: 'Below target',
@@ -145,18 +153,15 @@ export const en = {
   epfOutOfRange: 'KWSP sets Basic Savings targets for ages 18 to 60 only.',
 
   healthTitle: 'Your health',
-  healthNote: 'Separate from your pay, and not part of the verdict above.',
-  bodySection: 'Height and weight (optional)',
-  bodyAdd: 'Add height and weight',
+  healthNote: 'Separate from your pay results above.',
   sex: 'Sex',
   sexes: { male: 'Male', female: 'Female' } as Record<Sex, string>,
-  sexHelp: 'The health data is split this way.',
   height: 'Height',
   weight: 'Weight',
   summaryBody: (cm: number, kg: number) => `${cm} cm, ${kg} kg`,
 
   heightKicker: 'Your height',
-  heightNeed: 'Choose your sex and enter your height to compare.',
+  heightNeed: 'Enter your height to compare.',
   heightBig: (n: number) => `${n} in 100`,
   heightWho: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} are shorter than you`,
   heightAvg: 'Average',
@@ -166,7 +171,6 @@ export const en = {
 
   bmiKicker: 'Your BMI',
   bmiNeed: 'Enter your height and weight to see your BMI.',
-  bmiMinor: 'These BMI ranges are for adults aged 18 and over.',
   bmiCategories: {
     under: 'Underweight',
     normal: 'Normal range',

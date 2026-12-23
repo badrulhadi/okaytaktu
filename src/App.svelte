@@ -13,7 +13,7 @@
   import SiteFooter from './components/SiteFooter.svelte';
   import SiteHeader from './components/SiteHeader.svelte';
   import Verdict from './components/Verdict.svelte';
-  import { app } from './lib/state.svelte';
+  import { app, SHOW_VERDICT } from './lib/state.svelte';
 
   app.init();
 
@@ -32,7 +32,9 @@
     <IncomeForm />
   </aside>
   <main id="results">
-    <Verdict />
+    {#if SHOW_VERDICT}
+      <Verdict />
+    {/if}
     <div class="cards">
       <SalaryCard />
       <AgeCard />
@@ -73,7 +75,7 @@
   aside {
     position: sticky;
     top: 16px;
-    /* Scrolls by itself when height and weight are open on a short screen. */
+    /* Scrolls by itself when the form is taller than the screen. */
     max-height: calc(100vh - 32px);
     overflow-y: auto;
     border-radius: 18px;

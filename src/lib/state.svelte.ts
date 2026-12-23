@@ -2,7 +2,6 @@
 // is the language choice (in localStorage). Share makes an image on the device
 // and offers a plain link to the site, which carries none of the user's numbers.
 
-import { tick } from 'svelte';
 import body from '../data/body.json';
 import basicSavings from '../data/epf-basic-savings.json';
 import health from '../data/health.json';
@@ -18,6 +17,8 @@ import {
   bmiCategory,
   heightShareBelow,
   incomeGroup,
+  inRange,
+  LIMITS,
   lognormalSigma,
   normalWeightRange,
   outOf100,
@@ -37,7 +38,18 @@ export type Lang = 'en' | 'ms';
 export type AgeGroupInfo = (typeof wages.ageGroups)[number];
 
 const LANG_KEY = 'okaytak.lang';
-const DEFAULTS = { salary: '3500', age: '30' };
+/**
+ * The verdict word ("Okay lah.") is hidden for now, on the page and on the
+ * share picture. It only covers pay, while the site now covers health too.
+ * Set to true to bring both back.
+ */
+export const SHOW_VERDICT: boolean = false;
+
+// A sample person, so the page opens with results. Reset goes back to it.
+const DEFAULTS = { salary: '3500', age: '30', sex: 'male' as Sex, height: '167', weight: '62' };
+
+/** Every field with a rule. All are required except EPF: not everyone has it. */
+export type Field = 'age' | 'height' | 'weight' | 'salary' | 'epf';
 
 function storedLang(): Lang | null {
   try {
@@ -61,14 +73,12 @@ class AppState {
   lang = $state<Lang>('en');
   salaryText = $state(DEFAULTS.salary);
   ageText = $state(DEFAULTS.age);
-  // Optional and sensitive: starts empty and is never put in share links.
+  // The only optional field (government pensioners may have no EPF): starts empty.
   epfText = $state('');
-  // Optional and sensitive: start empty, and are never on the share image.
-  sex = $state<Sex | null>(null);
-  heightText = $state('');
-  weightText = $state('');
-  /** The form's fold-out section for sex, height and weight. */
-  bodyOpen = $state(false);
+  // Sensitive: BMI is only on the share image if the user ticks it, and weight never is.
+  sex = $state<Sex>(DEFAULTS.sex);
+  heightText = $state(DEFAULTS.height);
+  weightText = $state(DEFAULTS.weight);
   /** Phones only: the form folds to a one-line summary. Not saved anywhere. */
   formCollapsed = $state(false);
   /** The privacy popup, opened from the form and the footer. */
@@ -78,24 +88,37 @@ class AppState {
 
   t: Messages = $derived(this.lang === 'ms' ? ms : en);
 
-  salary = $derived(parseRinggit(this.salaryText));
-  age = $derived(Math.min(120, parseRinggit(this.ageText)));
-  hasSalary = $derived(this.salary > 0);
-  hasAge = $derived(this.age > 0);
+  /** Which fields hold an acceptable value. An empty EPF field is fine. */
+  valid: Record<Field, boolean> = $derived({
+    age: inRange(this.ageText, parseRinggit(this.ageText), LIMITS.age),
+    height: inRange(this.heightText, parseHeight(this.heightText), LIMITS.height),
+    weight: inRange(this.weightText, parseMeasure(this.weightText), LIMITS.weight),
+    salary: inRange(this.salaryText, parseRinggit(this.salaryText), LIMITS.salary),
+    epf: this.epfText.trim() === '' || inRange(this.epfText, parseRinggit(this.epfText), LIMITS.epf),
+  });
+  formValid = $derived(Object.values(this.valid).every(Boolean));
+
+  // Values are 0 while their field is not valid, so nothing is worked out from a typing slip.
+  hasSalary = $derived(this.valid.salary);
+  hasAge = $derived(this.valid.age);
+  salary = $derived(this.hasSalary ? parseRinggit(this.salaryText) : 0);
+  age = $derived(this.hasAge ? parseRinggit(this.ageText) : 0);
+  /** The verdict compares by age, so it needs both. */
+  hasVerdict = $derived(this.hasSalary && this.hasAge);
 
   salaryShare = $derived(shareBelow(this.salary, wages.median, wages.mean));
   salaryOutOf100 = $derived(outOf100(this.salaryShare));
   salaryTop = $derived(topPercent(this.salaryShare));
 
-  /** The DOSM age group for the age entered; null if no age, or outside 15 to 64. */
+  /** The DOSM age group for the age entered; null while the age is not valid. */
   ageGroup: AgeGroupInfo | null = $derived(this.hasAge ? ageGroupFor(this.age, wages.ageGroups) : null);
   ageShare = $derived(this.ageGroup ? shareBelow(this.salary, this.ageGroup.median, this.ageGroup.mean) : 0);
   ageOutOf100 = $derived(outOf100(this.ageShare));
   ageTop = $derived(topPercent(this.ageShare));
 
   /**
-   * The verdict word compares with people the same age when an age group is
-   * known (fairer for young workers), otherwise with all workers.
+   * The verdict word compares with people the same age, which is fairer for
+   * young workers. Shown only when `hasVerdict`.
    */
   verdict = $derived(verdictLevel(this.ageGroup ? this.ageOutOf100 : this.salaryOutOf100));
   /** Under 40 and in the bottom two levels: pay usually still rises from here. */
@@ -108,27 +131,25 @@ class AppState {
   soleEarnerGroup = $derived(this.hasSalary ? incomeGroup(this.salary, groups) : null);
 
   /** Akaun Persaraan balance, compared with KWSP's Basic Savings level for the user's age. */
-  epf = $derived(parseRinggit(this.epfText));
-  hasEpf = $derived(this.epf > 0);
+  hasEpf = $derived(this.valid.epf && this.epfText.trim() !== '');
+  epf = $derived(this.hasEpf ? parseRinggit(this.epfText) : 0);
   epfTarget = $derived(this.hasAge ? basicSavingsFor(this.age, basicSavings.byAge) : null);
 
   // ---- Health: its own section, never linked to salary or the verdict. ----
-  height = $derived(parseHeight(this.heightText));
-  weight = $derived(parseMeasure(this.weightText, 20, 350));
-  /** Average height for the user's sex; null until sex and height are entered. */
-  heightStats = $derived(this.sex && this.height ? body.height[this.sex] : null);
+  height = $derived(this.valid.height ? parseHeight(this.heightText) : 0);
+  weight = $derived(this.valid.weight ? parseMeasure(this.weightText) : 0);
+  /** Average height for the user's sex; null while the height is not valid. */
+  heightStats = $derived(this.height ? body.height[this.sex] : null);
   heightOutOf100 = $derived(
     this.heightStats ? outOf100(heightShareBelow(this.height, this.heightStats.mean, this.heightStats.sd)) : 0,
   );
-  /** Adult BMI ranges don't apply to children and teenagers. */
-  isMinor = $derived(this.hasAge && this.age < 18);
-  /** 0 until height and weight are entered. */
+  /** 0 while height or weight is not valid. */
   bmiValue = $derived(bmi(this.height, this.weight));
   bmiCat = $derived(bmiCategory(this.bmiValue));
   normalWeight = $derived(this.height ? normalWeightRange(this.height) : null);
-  /** How BMI is spread among adults of the user's sex; null until sex is chosen. */
-  bmiBands: BmiBand[] | null = $derived(this.sex ? body.bmi[this.sex] : null);
-  bmiBand = $derived(this.bmiBands && this.bmiValue ? bmiBandIndex(this.bmiValue, this.bmiBands) : -1);
+  /** How BMI is spread among adults of the user's sex. */
+  bmiBands: BmiBand[] = $derived(body.bmi[this.sex]);
+  bmiBand = $derived(this.bmiValue ? bmiBandIndex(this.bmiValue, this.bmiBands) : -1);
 
   init() {
     this.lang = storedLang() ?? browserLang();
@@ -147,9 +168,9 @@ class AppState {
     this.salaryText = DEFAULTS.salary;
     this.ageText = DEFAULTS.age;
     this.epfText = '';
-    this.sex = null;
-    this.heightText = '';
-    this.weightText = '';
+    this.sex = DEFAULTS.sex;
+    this.heightText = DEFAULTS.height;
+    this.weightText = DEFAULTS.weight;
   }
 
   /** A plausible random Malaysian: an age group, and a salary drawn from that age group. */
@@ -175,14 +196,6 @@ class AppState {
     this.sex = sex;
     this.heightText = String(cm);
     this.weightText = String(Math.round(value * (cm / 100) ** 2));
-  }
-
-  /** Opens the form's height and weight section, from the cards that need it. */
-  async openBody() {
-    this.formCollapsed = false;
-    this.bodyOpen = true;
-    await tick();
-    document.getElementById('height')?.focus();
   }
 
   /** The site's own address, with nothing about the user in it: Share's link is for inviting others. */

@@ -33,10 +33,8 @@
 
   {#if !app.hasSalary}
     <p class="who">{app.t.verdictEmpty}</p>
-  {:else if !app.hasAge}
-    <p class="who">{app.t.ageNone}</p>
   {:else if !g || !band}
-    <p class="who">{app.t.ageOutOfRange}</p>
+    <p class="who">{app.t.ageNone}</p>
   {:else}
     <p class="big">{app.t.top(app.ageTop)}</p>
     <p class="who">{app.t.ageWho(g.label)}</p>

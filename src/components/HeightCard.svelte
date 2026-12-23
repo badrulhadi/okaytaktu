@@ -14,7 +14,7 @@
     <span class="note">NHMS {body.height.year}</span>
   </div>
 
-  {#if app.sex && app.heightStats}
+  {#if app.heightStats}
     {@const avg = app.heightStats.mean.toFixed(1)}
     <p class="big">{app.t.heightBig(app.heightOutOf100)}</p>
     <p class="who">{app.t.heightWho(app.sex)}</p>
@@ -29,7 +29,6 @@
     <p class="line">{app.t.heightLine(app.sex, avg)}</p>
   {:else}
     <p class="who">{app.t.heightNeed}</p>
-    <button type="button" class="add" onclick={() => app.openBody()}>{app.t.bodyAdd}</button>
   {/if}
 </article>
 

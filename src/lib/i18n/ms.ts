@@ -3,8 +3,8 @@ import type { Messages } from './en';
 
 export const ms: Messages = {
   htmlLang: 'ms',
-  pageTitle: 'OkayTak? Gaji anda di tahap mana di Malaysia',
-  tagline: 'Gaji anda di tahap mana di Malaysia',
+  pageTitle: 'OkayTak? Di mana kedudukan anda di Malaysia?',
+  tagline: 'Di mana kedudukan anda di Malaysia?',
   languageGroup: 'Bahasa',
   sources: 'Sumber',
   share: 'Kongsi',
@@ -14,23 +14,27 @@ export const ms: Messages = {
   shareAge: 'Kedudukan saya bagi umur saya',
   shareEpf: 'KWSP melebihi atau di bawah sasaran',
   shareEpfNeed: 'Masukkan baki KWSP untuk menyertakannya',
+  shareHeight: 'Kedudukan tinggi saya',
+  shareBmi: 'Tunjukkan BMI saya',
   shareAmount: 'Tunjukkan jumlah gaji saya',
   sharePreview: 'Pratonton gambar yang akan dikongsi',
   shareSave: 'Simpan gambar',
   shareCopied: 'Pautan disalin',
   shareSavedCopied: 'Gambar disimpan dan pautan disalin. Tampal pautan bersama gambar.',
   shareLinkNote: 'Pautan ini hanya alamat laman, untuk orang lain mencuba. Tiada angka anda di dalamnya.',
-  shareNeedSalary: 'Masukkan gaji anda untuk membuat gambar keputusan. Anda masih boleh kongsi pautan.',
-  shareText: 'Gaji anda di tahap mana di Malaysia? Cuba OkayTak?',
+  shareNeedForm: 'Lengkapkan borang untuk membuat gambar keputusan. Anda masih boleh kongsi pautan.',
+  shareText: 'Di mana kedudukan anda di Malaysia? Cuba OkayTak?',
   imgAmount: (amount: string) => `${amount} sebulan`,
   imgEpfAbove: 'Melebihi sasaran Simpanan Asas KWSP saya',
   imgEpfBelow: 'Di bawah sasaran Simpanan Asas KWSP saya',
   imgEpfFor: (age: number) => `bagi umur ${age}`,
-  imgFooter: (year: number) => `Anggaran daripada data DOSM ${year}. Cuba sendiri di`,
+  imgHeight: (sex: Sex) => `${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia lebih rendah daripada saya`,
+  imgFooter: (sources: string[]) =>
+    sources.length ? `Anggaran daripada data ${sources.join(' dan ')}. Cuba sendiri di` : 'Cuba sendiri di',
 
   headline: 'Adakah anda okay?',
   headlineAnswer: 'Jom tengok.',
-  lede: 'Bandingkan gaji anda dengan rakyat Malaysia dan semak simpanan KWSP anda, menggunakan data rasmi DOSM dan KWSP.',
+  lede: 'Lihat kedudukan gaji, simpanan KWSP, tinggi dan BMI anda, berdasarkan data Malaysia daripada DOSM, KWSP dan Kementerian Kesihatan.',
   privacy: 'Angka anda kekal dalam peranti anda. Bagaimana?',
   privacyTitle: 'Angka anda kekal bersama anda',
   privacyFooter: 'Privasi',
@@ -59,6 +63,9 @@ export const ms: Messages = {
   ],
   privacyCheck: 'Mahu semak sendiri? Matikan internet selepas halaman dimuatkan. Semuanya masih berfungsi.',
 
+  errRange: (field: string, min: string, max: string) => `${field} mesti antara ${min} hingga ${max}.`,
+  errEmpty: (field: string) => `Masukkan ${field.toLowerCase()} anda.`,
+  errEpf: (max: string) => `Masukkan baki sehingga ${max}, atau biarkan kosong.`,
   reset: 'Set semula',
   formDone: 'Siap',
   formEdit: 'Ubah',
@@ -87,6 +94,7 @@ export const ms: Messages = {
     return `Gaji anda melebihi ${list}.`;
   },
   verdictEmpty: 'Masukkan gaji anda untuk melihat kedudukan anda.',
+  verdictNeed: 'Masukkan umur dan gaji anda untuk melihat kedudukan anda.',
 
   top: (top: string) => `${top}% teratas`,
   you: 'Anda',
@@ -104,7 +112,6 @@ export const ms: Messages = {
   ageKicker: 'Kumpulan umur anda',
   ageWho: (label: string) => `dalam kalangan pekerja berumur ${label} tahun`,
   ageNone: 'Masukkan umur untuk membandingkan dengan rakan sebaya.',
-  ageOutOfRange: 'Data gaji DOSM hanya merangkumi umur 15 hingga 64.',
   ageTypical: 'Titik tengah',
   ageMiddleFromMin: (label: string, min: string, high: string) =>
     `Separuh pekerja berumur ${label} tahun bergaji antara lebih kurang gaji minimum (${min}) dan ${high}. Suku lagi bergaji lebih tinggi.`,
@@ -132,8 +139,8 @@ export const ms: Messages = {
   factMinWageNote: 'Gaji bulanan paling rendah yang boleh dibayar majikan mengikut undang-undang.',
   factMinWageNext: (amount: string, when: string) => `Naik kepada ${amount} mulai ${when} (Belanjawan 2027; firma kecil dikecualikan buat masa ini).`,
 
-  epf: 'KWSP Akaun Persaraan',
-  epfHelp: 'Pilihan. Baki Akaun Persaraan dalam aplikasi KWSP, bukan jumlah simpanan keseluruhan.',
+  epf: 'KWSP Akaun Persaraan (pilihan)',
+  epfHelp: 'Baki dalam aplikasi KWSP, bukan jumlah simpanan keseluruhan. Biarkan kosong jika tiada KWSP.',
   epfKicker: 'Simpanan Asas KWSP',
   epfAboveTitle: 'Melebihi sasaran',
   epfBelowTitle: 'Di bawah sasaran',
@@ -146,18 +153,15 @@ export const ms: Messages = {
   epfOutOfRange: 'KWSP menetapkan sasaran Simpanan Asas bagi umur 18 hingga 60 sahaja.',
 
   healthTitle: 'Kesihatan anda',
-  healthNote: 'Berasingan daripada gaji anda, dan bukan sebahagian daripada keputusan di atas.',
-  bodySection: 'Tinggi dan berat (pilihan)',
-  bodyAdd: 'Masukkan tinggi dan berat',
+  healthNote: 'Berasingan daripada keputusan gaji anda di atas.',
   sex: 'Jantina',
   sexes: { male: 'Lelaki', female: 'Wanita' } as Record<Sex, string>,
-  sexHelp: 'Data kesihatan dibahagikan mengikut jantina.',
   height: 'Tinggi',
   weight: 'Berat',
   summaryBody: (cm: number, kg: number) => `${cm} cm, ${kg} kg`,
 
   heightKicker: 'Ketinggian anda',
-  heightNeed: 'Pilih jantina dan masukkan tinggi anda untuk membandingkan.',
+  heightNeed: 'Masukkan tinggi anda untuk membandingkan.',
   heightBig: (n: number) => `${n} daripada 100`,
   heightWho: (sex: Sex) => `${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia lebih rendah daripada anda`,
   heightAvg: 'Purata',
@@ -167,7 +171,6 @@ export const ms: Messages = {
 
   bmiKicker: 'BMI anda',
   bmiNeed: 'Masukkan tinggi dan berat anda untuk melihat BMI.',
-  bmiMinor: 'Julat BMI ini untuk orang dewasa berumur 18 tahun ke atas.',
   bmiCategories: {
     under: 'Kurang berat badan',
     normal: 'Julat normal',

@@ -12,7 +12,8 @@ export interface ShareRow {
 
 export interface ShareCard {
   tagline: string;
-  verdict: string;
+  /** The verdict word, or null to leave its band out. */
+  verdict: string | null;
   rows: ShareRow[];
   footer: string;
   url: string;
@@ -84,39 +85,45 @@ export function drawShareCard(canvas: HTMLCanvasElement, card: ShareCard): void 
   ctx.fillStyle = C.navySoft;
   ctx.fillText(card.tagline, pad, 192);
 
-  // Verdict band
+  // Verdict band, when there is one
   let y = 240;
-  ctx.fillStyle = C.yellow;
-  roundRect(ctx, pad, y, inner, 180, 36);
-  ctx.fillStyle = C.navy;
-  fitFont(ctx, card.verdict, 800, 112, inner - 96);
-  ctx.fillText(card.verdict, pad + 48, y + 128);
-  y += 180 + 28;
+  if (card.verdict) {
+    ctx.fillStyle = C.yellow;
+    roundRect(ctx, pad, y, inner, 180, 36);
+    ctx.fillStyle = C.navy;
+    fitFont(ctx, card.verdict, 800, 112, inner - 96);
+    ctx.fillText(card.verdict, pad + 48, y + 128);
+    y += 180 + 28;
+  }
 
-  // Result rows
-  // Rows share the space between the verdict and the footer.
-  const rowH = card.rows.length > 2 ? 212 : 240;
-  const bigBase = Math.round(rowH * 0.52);
+  // Result rows share the space down to the footer; with many rows, everything in them shrinks to fit.
+  const gap = 20;
+  const n = Math.max(1, card.rows.length);
+  const rowH = Math.min(280, Math.floor((IMAGE_HEIGHT - 176 - y - gap * (n - 1)) / n));
+  const labelSize = Math.min(34, Math.round(rowH * 0.2));
+  const labelBase = rowH - Math.min(42, Math.round(rowH * 0.19));
   for (const row of card.rows) {
     ctx.fillStyle = C.cream;
     roundRect(ctx, pad, y, inner, rowH, 32);
     if (row.pill) {
       // EPF: a coloured pill with the status, then the label.
-      fitFont(ctx, row.big, 800, 54, inner - 140);
+      const pillH = Math.min(84, Math.round(rowH * 0.42));
+      const pillY = y + Math.min(30, Math.round(rowH * 0.12));
+      fitFont(ctx, row.big, 800, Math.round(pillH * 0.64), inner - 140);
       const w = ctx.measureText(row.big).width + 68;
       ctx.fillStyle = row.pill === 'above' ? C.navy : C.orange;
-      roundRect(ctx, pad + 40, y + 30, w, 84, 42);
+      roundRect(ctx, pad + 40, pillY, w, pillH, pillH / 2);
       ctx.fillStyle = row.pill === 'above' ? C.yellow : '#fff';
-      ctx.fillText(row.big, pad + 74, y + 91);
+      ctx.fillText(row.big, pad + 74, pillY + Math.round(pillH * 0.73));
     } else {
       ctx.fillStyle = C.navy;
-      fitFont(ctx, row.big, 800, 92, inner - 80);
-      ctx.fillText(row.big, pad + 44, y + bigBase);
+      fitFont(ctx, row.big, 800, Math.min(92, Math.round(rowH * 0.42)), inner - 80);
+      ctx.fillText(row.big, pad + 44, y + Math.round(rowH * 0.52));
     }
     ctx.fillStyle = C.ink2;
-    fitFont(ctx, row.label, 600, 34, inner - 88);
-    ctx.fillText(row.label, pad + 44, y + rowH - 42);
-    y += rowH + 24;
+    fitFont(ctx, row.label, 600, labelSize, inner - 88);
+    ctx.fillText(row.label, pad + 44, y + labelBase);
+    y += rowH + gap;
   }
 
   // Footer: source note and the site address

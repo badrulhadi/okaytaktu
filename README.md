@@ -4,8 +4,8 @@
 
 | | English | Bahasa Malaysia |
 |---|---|---|
-| Page title (browser tab, search results, share previews) | OkayTak? Where’s your pay at in Malaysia | OkayTak? Gaji anda di tahap mana di Malaysia |
-| Tagline (beside the logo) | Where’s your pay at in Malaysia | Gaji anda di tahap mana di Malaysia |
+| Page title (browser tab, search results, share previews) | OkayTak? Where do you stand in Malaysia? | OkayTak? Di mana kedudukan anda di Malaysia? |
+| Tagline (beside the logo) | Where do you stand in Malaysia? | Di mana kedudukan anda di Malaysia? |
 | Form headline | Are you doing okay? **Let’s see.** | Adakah anda okay? **Jom tengok.** |
 
 The title, tagline and headline live in `src/lib/i18n/en.ts` and `ms.ts` (`pageTitle`, `tagline`, `headline`, `headlineAnswer`). The English title is also in `index.html`, for the first load.
@@ -16,14 +16,22 @@ Front end only. Everything is calculated in the browser.
 
 ### Form (left panel; on phones, at the top)
 
-| Field | Notes |
-|---|---|
-| Age | 15 to 64 for the age comparison; 18 to 60 for the EPF target |
-| Monthly Salary | Gross, before EPF and tax |
-| EPF Akaun Persaraan | Optional. Account 1 balance, not total savings |
-| Sex, Height, Weight | Optional, in a fold-out section that starts closed. Height takes cm or metres (172 or 1.72) |
+Every field is required except EPF, because some people have none (government pensioners, for example).
 
-- **Try a random Malaysian** picks an age group, then a salary from that group, and an EPF balance around the Basic Savings target for that age (about 4 in 10 come out above it, close to KWSP's reported share). It also fills in a sex, a height around the average and a BMI drawn from the national spread. **Reset** goes back to age 30 and RM3,500 with everything else empty.
+| Field | Accepted | Notes |
+|---|---|---|
+| Age | 18 to 64 | DOSM pay data stops at 64; the BMI ranges are for adults. The EPF target covers 18 to 60 |
+| Sex | Male or Female | Used for the height and BMI comparisons |
+| Height | 100 to 230 cm | Metres work too (1.67) |
+| Weight | 25 to 300 kg | |
+| Monthly Salary | RM100 to RM1,000,000 | Gross, before EPF and tax. Sen are ignored |
+| EPF Akaun Persaraan | Empty, or RM0 to RM20,000,000 | Optional. Account 1 balance, not total savings |
+
+The ranges are `LIMITS` in `src/lib/calc.ts`. They are wide on purpose, to catch typing slips rather than unusual people. A message appears under a field when the user leaves it with a missing or out-of-range value, and goes as soon as it's fixed. While a field is wrong, the results that need it ask for it instead of guessing, **Done** goes to the first field to fix, and **Share** offers only the link.
+
+The page opens with a sample person (age 30, male, 167 cm, 62 kg, RM3,500) so there is something to see.
+
+- **Try a random Malaysian** picks an age group, then a salary from that group, and an EPF balance around the Basic Savings target for that age (about 4 in 10 come out above it, close to KWSP's reported share). It also fills in a sex, a height around the average and a BMI drawn from the national spread. **Reset** goes back to the sample person.
 - **Privacy link** ("Your numbers stay on your device. How?") opens the privacy popup (see [Privacy](#privacy)).
 - **On phones** the form can be collapsed with **Done** to a one-line summary ("Age 30 · RM3,500 a month · EPF RM19,000"). **Edit** opens it again.
 
@@ -31,7 +39,7 @@ Front end only. Everything is calculated in the browser.
 
 | Part | What it shows |
 |---|---|
-| **Verdict** (yellow band) | A word that changes with your rank, then "You out-earn n in 100 Malaysian employees and m in 100 aged x–y." See [Verdict levels](#verdict-levels). |
+| **Verdict** (yellow band) | **Hidden for now** (`SHOW_VERDICT` in `src/lib/state.svelte.ts`). A word that changes with your rank, then "You out-earn n in 100 Malaysian employees and m in 100 aged x–y." See [Verdict levels](#verdict-levels). |
 | **Your salary** | "Top x%" of Malaysian employees. A grid of 100 dots: the lowest earners in the bottom row, the highest in the top row, labelled "Top 20%" and "Bottom 20%". Your dot is orange. Then a note that the survey covers full-time employees who are Malaysian citizens, and "Half of Malaysian employees earn under RM2,940. You earn 1.2× that." |
 | **Your age group** | "Top x%" of your 5-year age group. A strip showing the middle half of that group (25th to 75th percentile), its midpoint and your dot. "Half of 30–34-year-olds earn between RMa and RMb." If the model's lower edge would fall below the minimum wage (it does for 15–24 and 60–64), the range starts at the minimum wage instead: the model has no wage floor, but the survey covers only full-time employees. Then the age group whose midpoint is closest to your pay, counting only ages up to the pay peak (40–44), since pay falls after that. |
 | **EPF Basic Savings** | Above or below the Basic Savings target for your exact age, by how much, with a bar. Without a balance it shows only the target. |
@@ -43,10 +51,10 @@ Front end only. Everything is calculated in the browser.
 | Part | What it shows |
 |---|---|
 | **Your height** | "63 in 100 Malaysian men are shorter than you", and a strip with the average for your sex |
-| **Your BMI** | BMI, its Ministry of Health range (cut-offs 18.5, 23 and 27.5), the normal weight range for your height, and how Malaysian men or women are spread across BMI bands with yours marked. Not ranked, on purpose. Hidden under age 18, since the ranges are for adults |
+| **Your BMI** | BMI, its Ministry of Health range (cut-offs 18.5, 23 and 27.5), the normal weight range for your height, and how Malaysian men or women are spread across BMI bands with yours marked. Not ranked, on purpose. |
 | **Malaysia's health in numbers** | Adults with diabetes, high blood pressure, a BMI of 25 or more, and too little sleep |
 
-Until height and weight are entered, the first two cards show a button that opens that part of the form. Height and BMI are never offered on the share picture.
+Both can go on the [share](#share) picture: height rank by default, BMI only if ticked.
 
 **Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share** (with a share icon), which opens the share popup.
 
@@ -63,15 +71,17 @@ Until height and weight are entered, the first two cards show a button that open
 | My salary rank | On | "Top 40%" of Malaysian employees |
 | My rank for my age | On (greyed out without an age) | "Top 37%" of 30–34-year-olds |
 | EPF above or below target | On (greyed out without an EPF balance, with a hint to enter one) | An "Above target" or "Below target" pill, with no amounts |
+| My height rank | On | "50 in 100 Malaysian men are shorter than me". Never the height itself |
+| Show my BMI | Off | "BMI 22.2" and its range, e.g. "Normal range". Never the weight |
 | Show my salary amount | Off | "RM3,500 a month" next to the salary rank |
 
-Every picture also has the logo, tagline, the verdict word ("Okay lah."), "Estimates from DOSM 2025 data. Try yours at" and the site address.
+Every picture also has the logo, tagline, a source line that names the surveys behind the ticked ranks ("Estimates from DOSM 2025 and NHMS 2014 data. Try yours at") and the site address.
 
 **Buttons:**
 
 | Button | What it does |
 |---|---|
-| **Share** / **Kongsi** | Sends the picture and the site link together through the phone's share sheet, with "Where's your pay at in Malaysia? Try OkayTak?". Where a browser can't share files (most desktops), it saves the picture and copies the link instead. With no salary entered, it shares just the link. |
+| **Share** / **Kongsi** | Sends the picture and the site link together through the phone's share sheet, with "Where do you stand in Malaysia? Try OkayTak?". Where a browser can't share files (most desktops), it saves the picture and copies the link instead. If the form isn't complete, it shares just the link. |
 | **Save image** / **Simpan gambar** | Downloads `okaytak.png` only |
 
 **The link is only the site address.** It's for inviting others, so it never carries the user's numbers. Some apps (Instagram, for example) drop the text and keep only the picture, which is why the address is also printed on it.
@@ -79,6 +89,8 @@ Every picture also has the logo, tagline, the verdict word ("Okay lah."), "Estim
 Choices are remembered while the page stays open, and reset to the defaults on reload. The code is in `ShareDialog.svelte` (popup and buttons) and `lib/shareImage.ts` (drawing).
 
 ### Verdict levels
+
+The verdict is hidden for now, on the page and on the share picture. Set `SHOW_VERDICT` to `true` in `src/lib/state.svelte.ts` to bring both back.
 
 The verdict uses your rank among people **your age** when an age is entered, and among all Malaysian employees otherwise. That's fairer to young workers, who usually earn less.
 
