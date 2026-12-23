@@ -111,9 +111,11 @@ npm run build    # static site in dist/
 npm run data     # refresh src/data/hies.json and wages.json from OpenDOSM
 ```
 
-`dist/` can be hosted on any static host. `vite.config.ts` sets `base: './'`, so the build works in a subfolder (`https://<user>.github.io/<repo>/`) as well as on its own domain.
+`dist/` can be hosted on any static host. `vite.config.ts` sets `base: './'`, so the build works in a subfolder as well as at the root of a domain.
 
 ## Deploying to Cloudflare Pages
+
+Live at <https://okaytaktu.pages.dev>.
 
 Cloudflare builds and publishes the site from GitHub on every push to `main`. Other branches get their own preview address. A failing check or test stops the deploy.
 
@@ -142,8 +144,6 @@ Files Cloudflare reads:
 | `public/404.html` | Shown for unknown addresses |
 
 **Visitor counts:** after the first deploy, open the project's **Metrics** tab and choose **Enable** under Web Analytics. Cloudflare adds its script on the next deploy, so there is nothing to add to the code. Any other analytics tool needs changes to `public/_headers` and the privacy popup first.
-
-**Until the move is finished**, `.github/workflows/deploy.yml` still publishes to GitHub Pages too. Once the Cloudflare site works, delete that file and turn off Pages in the GitHub repository settings.
 
 ## Data
 

@@ -17,7 +17,7 @@ npm run data                        # refetch DOSM data into src/data/
 
 `.claude/launch.json` has an `okaytak-dev` preview config (port 5173, strict).
 
-Moving to Cloudflare Pages, which builds from GitHub on push to `main` with `npm run check && npm test && npm run build` and publishes `dist/` (settings are in the README; Node is pinned in `.node-version`). `public/_headers` sets a strict Content-Security-Policy: no inline scripts, no `style="..."` in markup (Svelte `style:` directives are fine), and no outside connections except Cloudflare Web Analytics. The dev server doesn't apply it. `.github/workflows/deploy.yml` still publishes to GitHub Pages until the move is finished; until then keep `base: './'` in `vite.config.ts` and don't use root-absolute asset paths.
+Deployed to Cloudflare Pages (https://okaytaktu.pages.dev), which builds from GitHub on push to `main` with `npm run check && npm test && npm run build` and publishes `dist/` (settings are in the README; Node is pinned in `.node-version`). `public/_headers` sets a strict Content-Security-Policy: no inline scripts, no `style="..."` in markup (Svelte `style:` directives are fine), and no outside connections except Cloudflare Web Analytics. The dev server doesn't apply it. `base: './'` in `vite.config.ts` keeps asset paths relative; don't use root-absolute paths for assets.
 
 ## Hard constraints
 

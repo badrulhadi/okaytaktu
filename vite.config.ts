@@ -3,8 +3,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative asset paths, so the build works at a GitHub Pages project URL
-  // (https://<user>.github.io/<repo>/) and on a custom domain alike.
+  // Relative asset paths, so the build works in a subfolder and at the root
+  // of a domain alike.
   base: './',
   plugins: [svelte()],
 })
