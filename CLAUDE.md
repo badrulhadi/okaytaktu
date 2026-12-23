@@ -2,7 +2,7 @@
 
 This file gives guidance for working with code in this repository.
 
-OkayTak? compares a user's monthly salary with other Malaysians (overall and by age group) using official DOSM data, and an optional EPF balance with KWSP's Basic Savings target. English and Bahasa Malaysia. Front end only: Vite, Svelte 5 (runes), TypeScript, plain CSS, Vitest.
+OkayTak? compares a user's monthly salary with other Malaysians (overall and by age group) using official DOSM data, and an optional EPF balance with KWSP's Basic Savings target. A separate health section compares height and BMI. English and Bahasa Malaysia. Front end only: Vite, Svelte 5 (runes), TypeScript, plain CSS, Vitest.
 
 ## Commands
 
@@ -28,12 +28,13 @@ Deployed to Cloudflare Pages (https://okaytaktu.pages.dev), which builds from Gi
 
 ## Architecture
 
-- **`src/lib/state.svelte.ts`** is the single source of truth: a class-based `$state` singleton `app` holding the raw form text (`salaryText`, `ageText`, `epfText`, `lang`), UI flags (`formCollapsed`, `privacyOpen`, `shareOpen`) and every derived result (`salaryTop`, `ageTop`, `verdict`, `verdictRising`, `epfTarget`, `soleEarnerGroup`, `t` for the active dictionary, ...). Components read from `app` and bind form fields to it directly; there are no props between cards. Add new results here as `$derived`, not inside components.
+- **`src/lib/state.svelte.ts`** is the single source of truth: a class-based `$state` singleton `app` holding the raw form text (`salaryText`, `ageText`, `epfText`, `sex`, `heightText`, `weightText`, `lang`), UI flags (`formCollapsed`, `bodyOpen`, `privacyOpen`, `shareOpen`) and every derived result (`salaryTop`, `ageTop`, `verdict`, `verdictRising`, `epfTarget`, `soleEarnerGroup`, `t` for the active dictionary, ...). Components read from `app` and bind form fields to it directly; there are no props between cards. Add new results here as `$derived`, not inside components.
 - **`src/lib/calc.ts`** is pure maths and is what the tests cover. DOSM only publishes median and mean, so ranks come from a lognormal model: `sigma = sqrt(2 ln(mean/median))`, then a normal CDF (Abramowitz–Stegun). Every "Top x%" / "out-earn n in 100" is an estimate and the page says so.
 - **Verdict word** ("Power lah." … "Slowly, slowly.") comes from `verdictLevel` in `calc.ts`, using the age-group rank when an age is entered (fairer for young workers), else the all-workers rank.
 - **Age card:** shows the middle half (25th–75th percentile, `middleHalf`) of the user's age group from the same lognormal model, and "you earn like a typical X-year-old" via `closestAgeGroup`, which only considers ages up to the pay peak (pay falls after 40–44, so later groups would be misleading).
 - **Salary card:** 100 dots in 5 rows of 20, lowest earners in the bottom row, highest in the top, with "Top 20%"/"Bottom 20%" row labels on the left (they wrap to two lines under 480px so the dots keep their size).
-- **Layout** (`App.svelte`): a form panel (`aside#form-panel`, sticky on desktop) beside a results column (`main#results`): verdict band, then a 2-column grid (salary, age, EPF, groups) with the facts card full width. Below 1100px the grid is one column; below 760px the form goes on top and can collapse to a summary (`formCollapsed`). Phones (≤760px form, ≤600px cards) use smaller type and padding: form h1 22px, `.big` 28px, verdict word 26px, card padding 16px. There is no pinned result bar; it was removed.
+- **Health section** (`HeightCard`, `BmiCard`, `HealthFactsCard`): kept apart from pay under its own heading, never part of the verdict or the share image. BMI is sensitive: show the Ministry of Health range (18.5/23/27.5) and the national bands, never a rank. Hidden under 18. The national bands and NHMS figure use the WHO's 25/30, so always state the BMI number. The fields sit in a fold-out (`bodyOpen`), closed by default, to keep the form short.
+- **Layout** (`App.svelte`): a form panel (`aside#form-panel`, sticky on desktop) beside a results column (`main#results`): verdict band, then a 2-column grid (salary, age, EPF, groups) with the facts card full width, then the health section. Below 1100px the grid is one column; below 760px the form goes on top and can collapse to a summary (`formCollapsed`). Phones (≤760px form, ≤600px cards) use smaller type and padding: form h1 22px, `.big` 28px, verdict word 26px, card padding 16px. There is no pinned result bar; it was removed.
 - **Styling:** colour variables and shared card classes (`.card`, `.kicker`, `.big`, `.who`, `.line`, `.note`) are in `src/app.css`; component styles are scoped. Palette is navy/cream/yellow/orange, with sand, lilac and rust as accents.
 
 ## Data
@@ -45,5 +46,7 @@ Deployed to Cloudflare Pages (https://okaytaktu.pages.dev), which builds from Gi
 | `src/data/income-groups.json` | B40/M40/T20 cut-offs | by hand |
 | `src/data/minimum-wage.json` | Current minimum wage and the next announced rate (RM2,000 from June 2027, not yet gazetted) | by hand |
 | `src/data/epf-basic-savings.json` | KWSP Basic Savings by age (18–60), current year, from the i-Invest page (not the RIA press release's Table 1, which is the 2030 end state) | by hand each January (level at 60: RM270k in 2026, +RM30k a year to RM390k in 2030); kwsp.gov.my returns 403 to scripts |
+| `src/data/body.json` | Mean height by sex (Ministry of Health, MANS 2014, Table 9.2; spread of 7/6 cm is assumed) and BMI bands by sex (NCD-RisC 2024) | by hand |
+| `src/data/health.json` | NHMS 2023 fact sheet: diabetes, blood pressure, overweight, sleep | by hand |
 
 `scripts/fetch-dosm.mjs` pulls OpenDOSM CSVs from `storage.dosm.gov.my` and throws if the overall row or the age groups are missing. The optional EPF balance (Akaun Persaraan, not total EPF) is compared with Basic Savings for the exact age, and is only on the share image if the user ticks it. Each JSON has a `verified` flag; while `false`, the footer lists that figure as still being checked. B40/M40/T20 are household-income groups, so they're shown only as an explainer ("if your salary were your household's only income"), never as a rank.

@@ -1,4 +1,4 @@
-import type { IncomeGroup, VerdictLevel } from '../calc';
+import type { BmiCategory, IncomeGroup, Sex, VerdictLevel } from '../calc';
 import type { Messages } from './en';
 
 export const ms: Messages = {
@@ -38,11 +38,11 @@ export const ms: Messages = {
   privacyPoints: [
     {
       title: 'Dikira dalam peranti anda.',
-      body: 'Perbandingan dikira dalam pelayar anda. Umur, gaji dan baki KWSP anda tidak pernah dihantar ke pelayan: laman ini tidak mempunyai pelayan untuk menerimanya.',
+      body: 'Perbandingan dikira dalam pelayar anda. Apa yang anda taip, termasuk gaji, baki KWSP, tinggi dan berat, tidak pernah dihantar ke pelayan: laman ini tidak mempunyai pelayan untuk menerimanya.',
     },
     {
       title: 'Data datang bersama halaman.',
-      body: 'Angka DOSM dan KWSP sudah dimuatkan bersama halaman. Tiada carian dibuat semasa anda menaip.',
+      body: 'Semua angka perbandingan sudah dimuatkan bersama halaman. Tiada carian dibuat semasa anda menaip.',
     },
     {
       title: 'Tiada yang disimpan.',
@@ -145,6 +145,52 @@ export const ms: Messages = {
   epfNeedAge: 'Masukkan umur anda (18 hingga 60) untuk melihat sasaran Simpanan Asas.',
   epfOutOfRange: 'KWSP menetapkan sasaran Simpanan Asas bagi umur 18 hingga 60 sahaja.',
 
+  healthTitle: 'Kesihatan anda',
+  healthNote: 'Berasingan daripada gaji anda, dan bukan sebahagian daripada keputusan di atas.',
+  bodySection: 'Tinggi dan berat (pilihan)',
+  bodyAdd: 'Masukkan tinggi dan berat',
+  sex: 'Jantina',
+  sexes: { male: 'Lelaki', female: 'Wanita' } as Record<Sex, string>,
+  sexHelp: 'Data kesihatan dibahagikan mengikut jantina.',
+  height: 'Tinggi',
+  weight: 'Berat',
+  summaryBody: (cm: number, kg: number) => `${cm} cm, ${kg} kg`,
+
+  heightKicker: 'Ketinggian anda',
+  heightNeed: 'Pilih jantina dan masukkan tinggi anda untuk membandingkan.',
+  heightBig: (n: number) => `${n} daripada 100`,
+  heightWho: (sex: Sex) => `${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia lebih rendah daripada anda`,
+  heightAvg: 'Purata',
+  heightLine: (sex: Sex, avg: string) =>
+    `Purata tinggi ${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia berumur 18 hingga 59 ialah ${avg} cm, menurut ukuran terakhir di peringkat kebangsaan.`,
+  heightStripLabel: (cm: number, avg: string) => `Tinggi anda, ${cm} cm, berbanding purata ${avg} cm`,
+
+  bmiKicker: 'BMI anda',
+  bmiNeed: 'Masukkan tinggi dan berat anda untuk melihat BMI.',
+  bmiMinor: 'Julat BMI ini untuk orang dewasa berumur 18 tahun ke atas.',
+  bmiCategories: {
+    under: 'Kurang berat badan',
+    normal: 'Julat normal',
+    over: 'Berlebihan berat badan',
+    obese: 'Julat obes',
+  } as Record<BmiCategory, string>,
+  bmiRange: (low: number, high: number) => `Julat normal bagi tinggi anda ialah ${low} hingga ${high} kg.`,
+  bmiBandsTitle: (sex: Sex) => `${sex === 'male' ? 'Lelaki' : 'Wanita'} Malaysia mengikut BMI`,
+  bmiBandLabel: (from: number, to: number | null) =>
+    from === 0 ? `Bawah ${to}` : to === null ? `${from} ke atas` : `${from} hingga ${to}`,
+  bmiNote:
+    'Menggunakan had Kementerian Kesihatan (18.5, 23 dan 27.5). BMI ialah saringan kasar, bukan diagnosis: ia tidak mengambil kira otot, dan tidak sesuai semasa hamil.',
+
+  healthFactsKicker: 'Kesihatan Malaysia dalam angka',
+  factDiabetes: 'Diabetes',
+  factDiabetesNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
+  factPressure: 'Tekanan darah tinggi',
+  factPressureNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
+  factWeight: 'Berlebihan berat badan atau obes',
+  factWeightNote: (before: string) => `orang dewasa mempunyai BMI 25 atau lebih, naik daripada ${before} pada 2011.`,
+  factSleep: 'Tidak cukup tidur',
+  factSleepNote: 'orang dewasa tidur kurang daripada 7 jam sehari.',
+
   sourcesTitle: 'Sumber data',
   sourcesBody: (hiesYear: number, salaryYear: number) =>
     `Survei Gaji & Upah ${salaryYear} (pekerja sepenuh masa warganegara Malaysia) dan Survei Pendapatan Isi Rumah ${hiesYear}, Jabatan Perangkaan Malaysia. Kedudukan ialah anggaran berdasarkan angka yang diterbitkan setiap survei: panduan, bukan kedudukan rasmi.`,
@@ -153,6 +199,10 @@ export const ms: Messages = {
   provisionalGroups: 'had B40/M40/T20',
   epfSource: (year: number) => `Simpanan Asas ${year}: Kumpulan Wang Simpanan Pekerja (KWSP).`,
   minWageSource: 'Gaji minimum: Perintah Gaji Minimum 2024; kenaikan Jun 2027 diumumkan dalam Belanjawan 2027.',
-  adviceTitle: 'Bukan nasihat kewangan',
+  heightSource: (year: number) =>
+    `Tinggi: Tinjauan Pemakanan Dewasa Malaysia ${year}, Kementerian Kesihatan. Laporan hanya memberi purata, jadi kedudukan tinggi mengandaikan serakan biasa (7 cm bagi lelaki, 6 cm bagi wanita).`,
+  bmiSource: (year: number) => `BMI ${year}: anggaran bagi Malaysia oleh NCD Risk Factor Collaboration (NCD-RisC).`,
+  healthSource: (year: number) => `Angka kesihatan: Tinjauan Kebangsaan Kesihatan dan Morbiditi ${year}, Kementerian Kesihatan.`,
+  adviceTitle: 'Bukan nasihat kewangan atau perubatan',
   adviceBody: 'Sekadar perspektif. Membandingkan diri boleh buat resah; data ialah penawarnya.',
 };

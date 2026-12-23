@@ -1,6 +1,6 @@
 # OkayTak?
 
-"Okay tak?" is Malaysian for "okay or not?". OkayTak? shows how your monthly salary compares with other Malaysians, overall and with people your age, and whether your EPF savings are above or below KWSP's Basic Savings target. It uses official data from the Department of Statistics Malaysia (DOSM) and the Employees Provident Fund (KWSP). English and Bahasa Malaysia.
+"Okay tak?" is Malaysian for "okay or not?". OkayTak? shows how your monthly salary compares with other Malaysians, overall and with people your age, and whether your EPF savings are above or below KWSP's Basic Savings target. A separate health section compares height and BMI. It uses official data from the Department of Statistics Malaysia (DOSM) the Employees Provident Fund (KWSP) and the Ministry of Health, plus BMI estimates from NCD-RisC. English and Bahasa Malaysia.
 
 | | English | Bahasa Malaysia |
 |---|---|---|
@@ -21,8 +21,9 @@ Front end only. Everything is calculated in the browser.
 | Age | 15 to 64 for the age comparison; 18 to 60 for the EPF target |
 | Monthly Salary | Gross, before EPF and tax |
 | EPF Akaun Persaraan | Optional. Account 1 balance, not total savings |
+| Sex, Height, Weight | Optional, in a fold-out section that starts closed. Height takes cm or metres (172 or 1.72) |
 
-- **Try a random Malaysian** picks an age group, then a salary from that group, and an EPF balance around the Basic Savings target for that age (about 4 in 10 come out above it, close to KWSP's reported share). **Reset** goes back to age 30 and RM3,500 with the EPF field empty.
+- **Try a random Malaysian** picks an age group, then a salary from that group, and an EPF balance around the Basic Savings target for that age (about 4 in 10 come out above it, close to KWSP's reported share). It also fills in a sex, a height around the average and a BMI drawn from the national spread. **Reset** goes back to age 30 and RM3,500 with everything else empty.
 - **Privacy link** ("Your numbers stay on your device. How?") opens the privacy popup (see [Privacy](#privacy)).
 - **On phones** the form can be collapsed with **Done** to a one-line summary ("Age 30 · RM3,500 a month · EPF RM19,000"). **Edit** opens it again.
 
@@ -37,9 +38,19 @@ Front end only. Everything is calculated in the browser.
 | **B40, M40 and T20** | Explains that these are household-income groups, and which group you'd be in if your salary were your household's only income. Never shown as a rank. |
 | **Malaysia in numbers** | Typical (median) monthly salary, typical household income, the pay gap between women and men, and the minimum wage with the next announced rate. Each says in plain words what it means ("Half of Malaysian employees earn less than this"). |
 
+**Your health** follows under its own heading. It is separate from pay and never affects the verdict:
+
+| Part | What it shows |
+|---|---|
+| **Your height** | "63 in 100 Malaysian men are shorter than you", and a strip with the average for your sex |
+| **Your BMI** | BMI, its Ministry of Health range (cut-offs 18.5, 23 and 27.5), the normal weight range for your height, and how Malaysian men or women are spread across BMI bands with yours marked. Not ranked, on purpose. Hidden under age 18, since the ranges are for adults |
+| **Malaysia's health in numbers** | Adults with diabetes, high blood pressure, a BMI of 25 or more, and too little sleep |
+
+Until height and weight are entered, the first two cards show a button that opens that part of the form. Height and BMI are never offered on the share picture.
+
 **Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share** (with a share icon), which opens the share popup.
 
-**Footer:** data sources, "Not financial advice", and a **Privacy** link to the privacy popup.
+**Footer:** data sources, "Not financial or medical advice", and a **Privacy** link to the privacy popup.
 
 ### Share
 
@@ -86,8 +97,8 @@ People under 40 in the bottom two levels also see "Pay usually keeps rising unti
 
 The popup lists five points. Each is true of the code, and must stay true:
 
-1. **Worked out on your device.** There is no backend. Age, salary and EPF balance are never sent anywhere.
-2. **The data comes with the page.** DOSM and KWSP figures are bundled as JSON at build time. Nothing is looked up while you type. The font is bundled too. The only third-party request is the visit counter in point 4.
+1. **Worked out on your device.** There is no backend. Nothing the user types (age, salary, EPF balance, sex, height, weight) is sent anywhere.
+2. **The data comes with the page.** All comparison figures are bundled as JSON at build time. Nothing is looked up while you type. The font is bundled too. The only third-party request is the visit counter in point 4.
 3. **Nothing is saved.** The only thing in `localStorage` is the language (`okaytak.lang`).
 4. **We count visits, without cookies.** Cloudflare Web Analytics records page views: path, referring site, country, browser, device type and load speed. It uses no cookies or `localStorage` and doesn't log query strings. It never gets what the user types. No ads, and no other third-party scripts.
 5. **Sharing is your choice.** The share picture is drawn in the browser with only the parts the user ticks; nothing is uploaded to make it, and it only leaves the device if the user shares or saves it. The shared link is just the site address and never carries the user's numbers. See [Share](#share).
@@ -147,7 +158,7 @@ Files Cloudflare reads:
 
 ## Data
 
-The data is bundled into the app at build time. The browser never calls DOSM or KWSP.
+The data is bundled into the app at build time. The browser never calls any of the sources.
 
 | File | Source | How it's updated |
 |---|---|---|
@@ -156,6 +167,8 @@ The data is bundled into the app at build time. The browser never calls DOSM or 
 | `src/data/income-groups.json` | B40/M40/T20 cut-offs from the Household Income Survey Report | By hand |
 | `src/data/minimum-wage.json` | Minimum wage RM1,700 (Minimum Wages Order 2024), and RM2,000 from June 2027 as announced in Budget 2027 (not yet gazetted) | By hand, when a new order is gazetted |
 | `src/data/epf-basic-savings.json` | Basic Savings in Akaun Persaraan for each age from 18 to 60, for the current year, from [KWSP's i-Invest page](https://www.kwsp.gov.my/en/member/savings/i-invest) | By hand, every January |
+| `src/data/body.json` | Average height by sex, measured, adults 18–59: [Malaysian Adult Nutrition Survey 2014](https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf), Table 9.2. BMI bands by sex, 2024: [NCD-RisC](https://www.ncdrisc.org/data-downloads.html) | By hand, when either source has a new release |
+| `src/data/health.json` | [National Health and Morbidity Survey 2023](https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf) fact sheet | By hand, after the next survey of all adults (NHMS 2025 covered ages 60 and over only) |
 
 Each file has a `verified` flag. While it is `false`, the footer says that figure is still being checked. Set it to `true` once the figures match the published report.
 
@@ -177,6 +190,10 @@ Each January, copy the new table for all ages from KWSP's i-Invest page into `ep
 
 DOSM publishes a median and a mean for each survey, not the full distribution. `src/lib/calc.ts` models pay as lognormal, using the median for its centre and the mean/median ratio for its spread. "Top 23%", "out-earn 62 in 100" and the age group's middle half come from that model, so they are estimates. The page says so.
 
+Height ranks treat height as normally distributed around the measured average. The survey doesn't publish the spread, so it's assumed: 7 cm for men, 6 cm for women. The footer says so.
+
+There are two sets of BMI cut-offs in the data. The user's own range uses the Ministry of Health's (overweight from 23, obese from 27.5). The national bands and the "overweight or obese" figure use the WHO's (25 and 30), because that's how they are published; both state the BMI numbers they use.
+
 ## Layout
 
 ```
@@ -191,14 +208,18 @@ src/
     EpfCard               EPF above/below Basic Savings
     GroupsCard            B40/M40/T20 explainer
     FactsCard             Malaysia in numbers
+    HeightCard            height against the average for your sex
+    BmiCard               BMI, normal weight range and national bands
+    HealthFactsCard       Malaysia's health in numbers
+    FactGrid              the four-figure grid both "in numbers" cards use
     PrivacyDialog         privacy popup (sheet on phones)
     ShareDialog           share popup: picture preview, tick boxes, Share and Save image
     SiteHeader, SiteFooter   header (logo, tagline, EN/BM, Share) and footer
-  lib/calc.ts             percentile maths, verdict levels, EPF lookup (tested)
+  lib/calc.ts             percentile maths, verdict levels, EPF lookup, height and BMI (tested)
   lib/state.svelte.ts     page state and language
   lib/shareImage.ts       draws the 1080×1350 result image on a canvas
   lib/i18n/en.ts, ms.ts   all page text
-  data/                   bundled DOSM, KWSP and minimum wage figures
+  data/                   bundled DOSM, KWSP, minimum wage and health figures
 scripts/fetch-dosm.mjs    refreshes src/data/hies.json and wages.json
 ```
 

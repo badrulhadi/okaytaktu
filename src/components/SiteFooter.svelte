@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, basicSavings, groups, hies, minimumWage, wages } from '../lib/state.svelte';
+  import { app, basicSavings, body, groups, health, hies, minimumWage, wages } from '../lib/state.svelte';
 
   const pending = $derived(
     [!wages.verified && app.t.provisionalSalary, !groups.verified && app.t.provisionalGroups].filter(Boolean),
@@ -21,6 +21,18 @@
       <p>
         {app.t.minWageSource}
         <a href={minimumWage.sourceUrl} rel="noreferrer">P.U.(A) 376/2024</a>
+      </p>
+      <p>
+        {app.t.heightSource(body.height.year)}
+        <a href={body.height.sourceUrl} rel="noreferrer">iku.nih.gov.my</a>
+      </p>
+      <p>
+        {app.t.bmiSource(body.bmi.year)}
+        <a href={body.bmi.sourceUrl} rel="noreferrer">ncdrisc.org</a>
+      </p>
+      <p>
+        {app.t.healthSource(health.year)}
+        <a href={health.sourceUrl} rel="noreferrer">iku.nih.gov.my</a>
       </p>
       {#if pending.length}
         <p class="pending">{app.t.provisional} {pending.join(', ')}.</p>

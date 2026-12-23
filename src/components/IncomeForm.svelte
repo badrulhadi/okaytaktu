@@ -10,6 +10,7 @@
       app.hasAge ? app.t.summaryAge(app.age) : '',
       app.hasSalary ? app.t.summarySalary(formatRinggit(app.salary)) : '',
       app.hasEpf ? app.t.summaryEpf(formatRinggit(app.epf)) : '',
+      app.bmiValue ? app.t.summaryBody(app.height, app.weight) : '',
     ].filter(Boolean),
   );
 
@@ -81,6 +82,41 @@
       </div>
       <span class="help" id="epf-help">{app.t.epfHelp}</span>
     </div>
+
+    <!-- Folded by default so the form stays short. -->
+    <details class="body" bind:open={app.bodyOpen}>
+      <summary>{app.t.bodySection}</summary>
+      <div class="body-fields">
+        <fieldset aria-describedby="sex-help">
+          <legend>{app.t.sex}</legend>
+          <div class="seg">
+            {#each ['male', 'female'] as const as s (s)}
+              <label class:on={app.sex === s}>
+                <input type="radio" name="sex" value={s} bind:group={app.sex} />
+                {app.t.sexes[s]}
+              </label>
+            {/each}
+          </div>
+          <span class="help" id="sex-help">{app.t.sexHelp}</span>
+        </fieldset>
+        <div class="measures">
+          <div class="field">
+            <label for="height">{app.t.height}</label>
+            <div class="money unit">
+              <input id="height" type="text" inputmode="decimal" autocomplete="off" maxlength="6" bind:value={app.heightText} />
+              <span>cm</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="weight">{app.t.weight}</label>
+            <div class="money unit">
+              <input id="weight" type="text" inputmode="decimal" autocomplete="off" maxlength="6" bind:value={app.weightText} />
+              <span>kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <div class="buttons">
       <button type="button" class="random" onclick={() => app.randomize()}>{app.t.random}</button>
@@ -190,6 +226,73 @@
     padding: 0 12px;
     font-size: 20px;
     font-weight: 800;
+  }
+  .body {
+    border-block: 1px solid var(--navy-line);
+    padding-block: 8px;
+  }
+  summary {
+    min-height: 28px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 28px;
+    color: var(--yellow);
+    cursor: pointer;
+  }
+  .body-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 8px 4px;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0 0 4px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .seg,
+  .measures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seg {
+    margin-bottom: 4px;
+  }
+  .seg label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    border: 2px solid var(--navy-line);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .seg label.on {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--navy);
+  }
+  .seg label:focus-within {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .seg input {
+    position: absolute;
+    opacity: 0;
+  }
+  .unit input {
+    padding: 0 0 0 12px;
+  }
+  .unit span {
+    padding: 0 12px 0 4px;
   }
   .buttons {
     display: flex;

@@ -134,3 +134,65 @@ export function verdictLevel(outOf100: number): VerdictLevel {
   if (outOf100 >= 20) return 'getting';
   return 'early';
 }
+
+// ---- Height and BMI (health; never linked to salary) ----
+
+export type Sex = 'male' | 'female';
+
+/** Estimated share of people shorter than `cm`, treating height as normal around the mean. */
+export function heightShareBelow(cm: number, mean: number, sd: number): number {
+  if (!(cm > 0) || !(sd > 0)) return 0;
+  return normalCdf((cm - mean) / sd);
+}
+
+export function bmi(cm: number, kg: number): number {
+  if (!(cm > 0) || !(kg > 0)) return 0;
+  const m = cm / 100;
+  // One decimal, so the category always matches the number shown.
+  return Math.round((kg / (m * m)) * 10) / 10;
+}
+
+/** Share of adults with a BMI from `from` up to (not including) `to`. */
+export interface BmiBand {
+  from: number;
+  to: number | null;
+  share: number;
+}
+
+/** Index of the band a BMI falls in. */
+export function bmiBandIndex(value: number, bands: BmiBand[]): number {
+  return bands.findIndex((b) => value >= b.from && (b.to === null || value < b.to));
+}
+
+export type BmiCategory = 'under' | 'normal' | 'over' | 'obese';
+
+/** Malaysia's Ministry of Health cut-offs, lower than the WHO's 25 and 30. */
+export const BMI_CUTOFFS = { normal: 18.5, over: 23, obese: 27.5 };
+
+export function bmiCategory(value: number): BmiCategory {
+  if (value < BMI_CUTOFFS.normal) return 'under';
+  if (value < BMI_CUTOFFS.over) return 'normal';
+  if (value < BMI_CUTOFFS.obese) return 'over';
+  return 'obese';
+}
+
+/** Whole-kg weights that give a normal BMI at this height. */
+export function normalWeightRange(cm: number): { low: number; high: number } {
+  let low = Math.floor(BMI_CUTOFFS.normal * (cm / 100) ** 2);
+  while (bmiCategory(bmi(cm, low)) === 'under') low++;
+  let high = Math.ceil(BMI_CUTOFFS.over * (cm / 100) ** 2);
+  while (bmiCategory(bmi(cm, high)) !== 'normal' && high > low) high--;
+  return { low, high };
+}
+
+/** A height or weight as typed ("172.5", "172,5 cm"); 0 when empty or outside the range. */
+export function parseMeasure(input: string, min: number, max: number): number {
+  const v = Number.parseFloat(input.replace(',', '.').replace(/[^\d.]/g, ''));
+  return v >= min && v <= max ? v : 0;
+}
+
+/** Height in cm; also accepts metres, so "1.72" is read as 172. */
+export function parseHeight(input: string): number {
+  const metres = parseMeasure(input, 1, 2.5);
+  return metres ? Math.round(metres * 1000) / 10 : parseMeasure(input, 100, 250);
+}

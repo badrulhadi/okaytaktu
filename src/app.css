@@ -106,6 +106,19 @@ a {
   color: var(--ink-3);
 }
 
+.add {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

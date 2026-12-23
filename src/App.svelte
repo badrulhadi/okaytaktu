@@ -1,8 +1,11 @@
 <script lang="ts">
   import AgeCard from './components/AgeCard.svelte';
+  import BmiCard from './components/BmiCard.svelte';
   import EpfCard from './components/EpfCard.svelte';
   import FactsCard from './components/FactsCard.svelte';
   import GroupsCard from './components/GroupsCard.svelte';
+  import HealthFactsCard from './components/HealthFactsCard.svelte';
+  import HeightCard from './components/HeightCard.svelte';
   import IncomeForm from './components/IncomeForm.svelte';
   import SalaryCard from './components/SalaryCard.svelte';
   import PrivacyDialog from './components/PrivacyDialog.svelte';
@@ -38,6 +41,15 @@
       <div class="wide">
         <FactsCard />
       </div>
+      <header class="section">
+        <h2>{app.t.healthTitle}</h2>
+        <p>{app.t.healthNote}</p>
+      </header>
+      <HeightCard />
+      <BmiCard />
+      <div class="wide">
+        <HealthFactsCard />
+      </div>
     </div>
   </main>
 </div>
@@ -61,6 +73,10 @@
   aside {
     position: sticky;
     top: 16px;
+    /* Scrolls by itself when height and weight are open on a short screen. */
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    border-radius: 18px;
   }
   main {
     display: flex;
@@ -77,6 +93,21 @@
   .wide {
     grid-column: 1 / -1;
   }
+  /* Health is its own topic, so it gets a labelled break. */
+  .section {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+  }
+  .section h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .section p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
   @media (max-width: 1100px) {
     .cards {
       grid-template-columns: minmax(0, 1fr);
@@ -90,6 +121,8 @@
     }
     aside {
       position: static;
+      max-height: none;
+      overflow: visible;
     }
     main {
       scroll-margin-top: 12px;

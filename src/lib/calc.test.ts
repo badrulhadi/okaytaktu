@@ -15,7 +15,15 @@ import {
   shareBelow,
   topPercent,
   verdictLevel,
+  bmi,
+  bmiBandIndex,
+  bmiCategory,
+  heightShareBelow,
+  normalWeightRange,
+  parseHeight,
+  parseMeasure,
 } from './calc';
+import body from '../data/body.json';
 import hies from '../data/hies.json';
 import groups from '../data/income-groups.json';
 import salaries from '../data/wages.json';
@@ -203,5 +211,53 @@ describe('verdict level', () => {
     expect(verdictLevel(89)).toBe('well');
     expect(verdictLevel(90)).toBe('top');
     expect(verdictLevel(99)).toBe('top');
+  });
+});
+
+describe('height and BMI', () => {
+  it('puts the average height at half', () => {
+    expect(heightShareBelow(167, 167, 7)).toBeCloseTo(0.5, 6);
+    expect(heightShareBelow(174, 167, 7)).toBeCloseTo(0.841, 2);
+    expect(heightShareBelow(0, 167, 7)).toBe(0);
+  });
+
+  it('computes BMI to one decimal', () => {
+    expect(bmi(170, 65)).toBe(22.5);
+    expect(bmi(0, 65)).toBe(0);
+  });
+
+  it('uses the Ministry of Health cut-offs', () => {
+    expect([18.4, 18.5, 22.9, 23, 27.4, 27.5].map(bmiCategory)).toEqual([
+      'under', 'normal', 'normal', 'over', 'over', 'obese',
+    ]);
+  });
+
+  it('gives a weight range whose ends are normal and whose neighbours are not', () => {
+    for (let cm = 100; cm <= 250; cm++) {
+      const { low, high } = normalWeightRange(cm);
+      expect(bmiCategory(bmi(cm, low))).toBe('normal');
+      expect(bmiCategory(bmi(cm, high))).toBe('normal');
+      expect(bmiCategory(bmi(cm, low - 1))).toBe('under');
+      expect(bmiCategory(bmi(cm, high + 1))).toBe('over');
+    }
+  });
+
+  it('has bands that cover every BMI and add up to everyone', () => {
+    for (const sex of ['male', 'female'] as const) {
+      const bands = body.bmi[sex];
+      expect(bands.reduce((t, b) => t + b.share, 0)).toBeCloseTo(1, 2);
+      expect([10, 18.5, 24.9, 25, 34.9, 60].map((v) => bmiBandIndex(v, bands))).toEqual([0, 1, 1, 2, 3, 4]);
+    }
+  });
+
+  it('parses heights and weights', () => {
+    expect(parseHeight('172.5')).toBe(172.5);
+    expect(parseHeight('172 cm')).toBe(172);
+    expect(parseHeight('1.72')).toBe(172);
+    expect(parseHeight('1,72 m')).toBe(172);
+    expect(parseHeight('17')).toBe(0);
+    expect(parseMeasure('65,5', 20, 350)).toBe(65.5);
+    expect(parseMeasure('', 20, 350)).toBe(0);
+    expect(parseMeasure('900', 20, 350)).toBe(0);
   });
 });

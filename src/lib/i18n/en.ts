@@ -1,4 +1,4 @@
-import type { IncomeGroup, VerdictLevel } from '../calc';
+import type { BmiCategory, IncomeGroup, Sex, VerdictLevel } from '../calc';
 
 export const en = {
   htmlLang: 'en',
@@ -37,11 +37,11 @@ export const en = {
   privacyPoints: [
     {
       title: 'Worked out on your device.',
-      body: 'The comparisons are calculated in your browser. Your age, salary and EPF balance are never sent to a server: this site doesn’t have one to send them to.',
+      body: 'The comparisons are calculated in your browser. What you type, including your salary, EPF balance, height and weight, is never sent to a server: this site doesn’t have one to send them to.',
     },
     {
       title: 'The data comes with the page.',
-      body: 'DOSM and KWSP figures are packed into the page when it loads. Nothing is looked up while you type.',
+      body: 'All the comparison figures are packed into the page when it loads. Nothing is looked up while you type.',
     },
     {
       title: 'Nothing is saved.',
@@ -144,6 +144,52 @@ export const en = {
   epfNeedAge: 'Enter your age (18 to 60) to see your Basic Savings target.',
   epfOutOfRange: 'KWSP sets Basic Savings targets for ages 18 to 60 only.',
 
+  healthTitle: 'Your health',
+  healthNote: 'Separate from your pay, and not part of the verdict above.',
+  bodySection: 'Height and weight (optional)',
+  bodyAdd: 'Add height and weight',
+  sex: 'Sex',
+  sexes: { male: 'Male', female: 'Female' } as Record<Sex, string>,
+  sexHelp: 'The health data is split this way.',
+  height: 'Height',
+  weight: 'Weight',
+  summaryBody: (cm: number, kg: number) => `${cm} cm, ${kg} kg`,
+
+  heightKicker: 'Your height',
+  heightNeed: 'Choose your sex and enter your height to compare.',
+  heightBig: (n: number) => `${n} in 100`,
+  heightWho: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} are shorter than you`,
+  heightAvg: 'Average',
+  heightLine: (sex: Sex, avg: string) =>
+    `Malaysian ${sex === 'male' ? 'men' : 'women'} aged 18 to 59 averaged ${avg} cm when last measured nationally.`,
+  heightStripLabel: (cm: number, avg: string) => `Your height, ${cm} cm, against the average of ${avg} cm`,
+
+  bmiKicker: 'Your BMI',
+  bmiNeed: 'Enter your height and weight to see your BMI.',
+  bmiMinor: 'These BMI ranges are for adults aged 18 and over.',
+  bmiCategories: {
+    under: 'Underweight',
+    normal: 'Normal range',
+    over: 'Overweight',
+    obese: 'Obese range',
+  } as Record<BmiCategory, string>,
+  bmiRange: (low: number, high: number) => `The normal range for your height is ${low} to ${high} kg.`,
+  bmiBandsTitle: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} by BMI`,
+  bmiBandLabel: (from: number, to: number | null) =>
+    from === 0 ? `Under ${to}` : to === null ? `${from} and over` : `${from} to ${to}`,
+  bmiNote:
+    'Uses the Ministry of Health cut-offs (18.5, 23 and 27.5). BMI is a rough screen, not a diagnosis: it doesn’t account for muscle, and doesn’t apply in pregnancy.',
+
+  healthFactsKicker: 'Malaysia’s health in numbers',
+  factDiabetes: 'Diabetes',
+  factDiabetesNote: 'of adults have it. About 2 in 5 of them don’t know.',
+  factPressure: 'High blood pressure',
+  factPressureNote: 'of adults have it. About 2 in 5 of them don’t know.',
+  factWeight: 'Overweight or obese',
+  factWeightNote: (before: string) => `of adults have a BMI of 25 or more, up from ${before} in 2011.`,
+  factSleep: 'Not enough sleep',
+  factSleepNote: 'of adults sleep less than 7 hours a day.',
+
   sourcesTitle: 'Data sources',
   sourcesBody: (hiesYear: number, salaryYear: number) =>
     `Salaries & Wages Survey ${salaryYear} (full-time employees who are Malaysian citizens) and Household Income Survey ${hiesYear}, Department of Statistics Malaysia. Ranks are estimates based on each survey’s published figures: a guide, not an official rank.`,
@@ -152,7 +198,11 @@ export const en = {
   provisionalGroups: 'B40/M40/T20 cut-offs',
   epfSource: (year: number) => `Basic Savings ${year}: Employees Provident Fund (KWSP).`,
   minWageSource: 'Minimum wage: Minimum Wages Order 2024; June 2027 rise announced in Budget 2027.',
-  adviceTitle: 'Not financial advice',
+  heightSource: (year: number) =>
+    `Height: Malaysian Adult Nutrition Survey ${year}, Ministry of Health. The report gives averages only, so height ranks assume a typical spread (7 cm for men, 6 cm for women).`,
+  bmiSource: (year: number) => `BMI ${year}: estimates for Malaysia by NCD Risk Factor Collaboration (NCD-RisC).`,
+  healthSource: (year: number) => `Health figures: National Health and Morbidity Survey ${year}, Ministry of Health.`,
+  adviceTitle: 'Not financial or medical advice',
   adviceBody: 'Just perspective. Comparison steals joy; data is the antidote.',
 };
 

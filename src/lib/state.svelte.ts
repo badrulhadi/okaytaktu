@@ -2,7 +2,10 @@
 // is the language choice (in localStorage). Share makes an image on the device
 // and offers a plain link to the site, which carries none of the user's numbers.
 
+import { tick } from 'svelte';
+import body from '../data/body.json';
 import basicSavings from '../data/epf-basic-savings.json';
+import health from '../data/health.json';
 import hies from '../data/hies.json';
 import minimumWage from '../data/minimum-wage.json';
 import groups from '../data/income-groups.json';
@@ -10,13 +13,22 @@ import wages from '../data/wages.json';
 import {
   ageGroupFor,
   basicSavingsFor,
+  bmi,
+  bmiBandIndex,
+  bmiCategory,
+  heightShareBelow,
   incomeGroup,
   lognormalSigma,
+  normalWeightRange,
   outOf100,
+  parseHeight,
+  parseMeasure,
   parseRinggit,
   shareBelow,
   topPercent,
   verdictLevel,
+  type BmiBand,
+  type Sex,
 } from './calc';
 import { en, type Messages } from './i18n/en';
 import { ms } from './i18n/ms';
@@ -51,6 +63,12 @@ class AppState {
   ageText = $state(DEFAULTS.age);
   // Optional and sensitive: starts empty and is never put in share links.
   epfText = $state('');
+  // Optional and sensitive: start empty, and are never on the share image.
+  sex = $state<Sex | null>(null);
+  heightText = $state('');
+  weightText = $state('');
+  /** The form's fold-out section for sex, height and weight. */
+  bodyOpen = $state(false);
   /** Phones only: the form folds to a one-line summary. Not saved anywhere. */
   formCollapsed = $state(false);
   /** The privacy popup, opened from the form and the footer. */
@@ -94,6 +112,23 @@ class AppState {
   hasEpf = $derived(this.epf > 0);
   epfTarget = $derived(this.hasAge ? basicSavingsFor(this.age, basicSavings.byAge) : null);
 
+  // ---- Health: its own section, never linked to salary or the verdict. ----
+  height = $derived(parseHeight(this.heightText));
+  weight = $derived(parseMeasure(this.weightText, 20, 350));
+  /** Average height for the user's sex; null until sex and height are entered. */
+  heightStats = $derived(this.sex && this.height ? body.height[this.sex] : null);
+  heightOutOf100 = $derived(
+    this.heightStats ? outOf100(heightShareBelow(this.height, this.heightStats.mean, this.heightStats.sd)) : 0,
+  );
+  /** Adult BMI ranges don't apply to children and teenagers. */
+  isMinor = $derived(this.hasAge && this.age < 18);
+  /** 0 until height and weight are entered. */
+  bmiValue = $derived(bmi(this.height, this.weight));
+  bmiCat = $derived(bmiCategory(this.bmiValue));
+  normalWeight = $derived(this.height ? normalWeightRange(this.height) : null);
+  /** How BMI is spread among adults of the user's sex; null until sex is chosen. */
+  bmiBands: BmiBand[] | null = $derived(this.sex ? body.bmi[this.sex] : null);
+  bmiBand = $derived(this.bmiBands && this.bmiValue ? bmiBandIndex(this.bmiValue, this.bmiBands) : -1);
 
   init() {
     this.lang = storedLang() ?? browserLang();
@@ -112,6 +147,9 @@ class AppState {
     this.salaryText = DEFAULTS.salary;
     this.ageText = DEFAULTS.age;
     this.epfText = '';
+    this.sex = null;
+    this.heightText = '';
+    this.weightText = '';
   }
 
   /** A plausible random Malaysian: an age group, and a salary drawn from that age group. */
@@ -125,6 +163,26 @@ class AppState {
     // about 4 in 10 land above it (KWSP reports roughly 40% of members do).
     const target = basicSavingsFor(age, basicSavings.byAge);
     this.epfText = target ? String(Math.round((target * Math.exp(-0.2 + 0.8 * randomNormal())) / 100) * 100) : '';
+
+    // Body: a height around the average for the sex, and a BMI drawn from the national bands.
+    const sex: Sex = Math.random() < 0.5 ? 'male' : 'female';
+    const cm = Math.round(body.height[sex].mean + body.height[sex].sd * randomNormal());
+    const bands: BmiBand[] = body.bmi[sex];
+    let r = Math.random();
+    const band = bands.find((b) => (r -= b.share) <= 0) ?? bands[1];
+    const from = Math.max(band.from, 16);
+    const value = from + Math.random() * ((band.to ?? 40) - from);
+    this.sex = sex;
+    this.heightText = String(cm);
+    this.weightText = String(Math.round(value * (cm / 100) ** 2));
+  }
+
+  /** Opens the form's height and weight section, from the cards that need it. */
+  async openBody() {
+    this.formCollapsed = false;
+    this.bodyOpen = true;
+    await tick();
+    document.getElementById('height')?.focus();
   }
 
   /** The site's own address, with nothing about the user in it: Share's link is for inviting others. */
@@ -134,4 +192,4 @@ class AppState {
 }
 
 export const app = new AppState();
-export { basicSavings, groups, hies, minimumWage, wages };
+export { basicSavings, body, groups, health, hies, minimumWage, wages };
