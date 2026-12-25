@@ -202,18 +202,20 @@ export const en = {
   factWeightNote: (before: string) => `of adults have a BMI of 25 or more, up from ${before} in 2011.`,
 
   sourcesTitle: 'Data sources',
-  sourcesBody: (hiesYear: number, salaryYear: number) =>
-    `Salaries & Wages Survey ${salaryYear} (full-time employees who are Malaysian citizens) and Household Income Survey ${hiesYear}, Department of Statistics Malaysia. Ranks are estimates based on each survey’s published figures: a guide, not an official rank.`,
-  provisional: 'Still being checked against the DOSM reports:',
-  provisionalSalary: 'salary median and mean',
-  provisionalGroups: 'B40/M40/T20 cut-offs',
-  epfSource: (year: number) => `Basic Savings ${year}: Employees Provident Fund (KWSP).`,
-  povertySource: (year: number) => `Poverty line: average Poverty Line Income ${year}, Department of Statistics Malaysia.`,
-  minWageSource: 'Minimum wage: Minimum Wages Order 2024; June 2027 rise announced in Budget 2027.',
-  heightSource: (year: number) =>
-    `Height: Malaysian Adult Nutrition Survey ${year}, Ministry of Health. The report gives averages only, so height ranks assume a typical spread (7 cm for men, 6 cm for women).`,
-  bmiSource: (year: number) => `BMI ${year}: estimates for Malaysia by NCD Risk Factor Collaboration (NCD-RisC).`,
-  healthSource: (year: number) => `Health figures: National Health and Morbidity Survey ${year}, Ministry of Health.`,
+  sourcesShort: 'DOSM, KWSP, the Ministry of Health and NCD-RisC. Ranks are estimates.',
+  sourcesAll: 'See all sources',
+  sourcesNote: 'Ranks are estimates based on each survey’s published figures: a guide, not an official rank.',
+  sourceList: {
+    pay: (year: number) => ({ title: 'Pay.', body: `Salaries & Wages Survey ${year}, Department of Statistics Malaysia (DOSM). Full-time employees who are Malaysian citizens.` }),
+    groups: (year: number) => ({ title: 'B40, M40 and T20.', body: `Household Income Survey ${year}, DOSM.` }),
+    poverty: (year: number) => ({ title: 'Poverty line.', body: `Average Poverty Line Income ${year}, DOSM.` }),
+    minWage: { title: 'Minimum wage.', body: 'Minimum Wages Order 2024. The June 2027 rise was announced in Budget 2027.' },
+    epf: (year: number) => ({ title: 'EPF.', body: `Basic Savings ${year}, Employees Provident Fund (KWSP).` }),
+    height: (year: number) => ({ title: 'Height.', body: `Malaysian Adult Nutrition Survey ${year}, Ministry of Health. It gives averages only, so ranks assume a typical spread (7 cm for men, 6 cm for women).` }),
+    bmi: (year: number) => ({ title: 'BMI.', body: `Estimates for Malaysia ${year}, NCD Risk Factor Collaboration (NCD-RisC).` }),
+    health: (year: number) => ({ title: 'Health figures.', body: `National Health and Morbidity Survey ${year}, Ministry of Health.` }),
+  },
+  provisional: 'Still being checked against the full report.',
   adviceTitle: 'Not financial or medical advice',
   adviceBody: 'Just perspective. Comparison steals joy; data is the antidote.',
 };

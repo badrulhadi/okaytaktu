@@ -5,7 +5,6 @@
 import body from '../data/body.json';
 import basicSavings from '../data/epf-basic-savings.json';
 import health from '../data/health.json';
-import hies from '../data/hies.json';
 import minimumWage from '../data/minimum-wage.json';
 import groups from '../data/income-groups.json';
 import poverty from '../data/poverty.json';
@@ -82,6 +81,8 @@ class AppState {
   formCollapsed = $state(false);
   /** The privacy popup, opened from the form and the footer. */
   privacyOpen = $state(false);
+  /** The data sources popup, opened from the header and the footer. */
+  sourcesOpen = $state(false);
   /** The share popup, opened from the header. */
   shareOpen = $state(false);
 
@@ -211,4 +212,4 @@ class AppState {
 }
 
 export const app = new AppState();
-export { basicSavings, body, groups, health, hies, minimumWage, poverty, wages };
+export { basicSavings, body, groups, health, minimumWage, poverty, wages };

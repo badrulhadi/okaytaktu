@@ -11,6 +11,7 @@
   import ShareDialog from './components/ShareDialog.svelte';
   import SiteFooter from './components/SiteFooter.svelte';
   import SiteHeader from './components/SiteHeader.svelte';
+  import SourcesDialog from './components/SourcesDialog.svelte';
   import Verdict from './components/Verdict.svelte';
   import { app } from './lib/state.svelte';
 
@@ -48,6 +49,7 @@
 
 <SiteFooter />
 <PrivacyDialog />
+<SourcesDialog />
 <ShareDialog />
 
 <style>

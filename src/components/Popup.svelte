@@ -5,7 +5,8 @@
   interface Props {
     open: boolean;
     title: string;
-    points: { title: string; body: string }[];
+    /** `href` adds a link after the text; it opens a new tab, so what was typed isn't lost. */
+    points: { title: string; body: string; href?: string; link?: string }[];
     /** The closing line, in its own box. */
     note: string;
     icon?: Snippet;
@@ -49,7 +50,11 @@
     </div>
     <ol>
       {#each points as point (point.title)}
-        <li><strong>{point.title}</strong> {point.body}</li>
+        <li>
+          <strong>{point.title}</strong>
+          {point.body}
+          {#if point.href}<a href={point.href} target="_blank" rel="noreferrer">{point.link}</a>{/if}
+        </li>
       {/each}
     </ol>
     <p class="check">{note}</p>
@@ -123,6 +128,10 @@
   }
   strong {
     color: var(--navy);
+  }
+  li a {
+    color: var(--navy);
+    font-weight: 600;
   }
   .check {
     margin: 0;

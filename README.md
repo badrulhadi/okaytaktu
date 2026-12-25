@@ -50,9 +50,9 @@ The page opens with a sample person (age 30, male, 167 cm, 62 kg, RM3,500) so th
 
 Height and BMI can go on the [share](#share) picture: height rank by default, BMI only if ticked.
 
-**Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share** (with a share icon), which opens the share popup.
+**Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, **Sources**, which opens the sources popup, and **Share** (with a share icon), which opens the share popup.
 
-**Footer:** data sources, "Not financial or medical advice", and a **Privacy** link to the privacy popup.
+**Footer:** one line naming the data sources with **See all sources**, which opens a popup listing each one with a link, "Not financial or medical advice", and a **Privacy** link to the privacy popup.
 
 ### Share
 
@@ -175,14 +175,14 @@ The data is bundled into the app at build time. The browser never calls any of t
 |---|---|---|
 | `src/data/wages.json` | Salaries & Wages Survey via [OpenDOSM](https://open.dosm.gov.my/data-catalogue/wages_age), which covers **full-time paid employees who are Malaysian citizens** (not the self-employed, gig or part-time workers, or foreign workers; the page says "Malaysian employees", never "workers"): national median and mean, 10 age groups (15–19 to 60–64), men and women | `npm run data` |
 | `src/data/hies.json` | Household Income Survey via [OpenDOSM](https://open.dosm.gov.my): national median and mean household income | `npm run data` |
-| `src/data/income-groups.json` | B40/M40/T20 cut-offs from the Household Income Survey Report | By hand |
+| `src/data/income-groups.json` | B40/M40/T20 cut-offs from the [Household Income Survey Report 2024](https://storage.dosm.gov.my/hies/household_income_2024.pdf) | By hand |
 | `src/data/minimum-wage.json` | Minimum wage RM1,700 (Minimum Wages Order 2024), and RM2,000 from June 2027 as announced in Budget 2027 (not yet gazetted) | By hand, when a new order is gazetted |
 | `src/data/epf-basic-savings.json` | Basic Savings in Akaun Persaraan for each age from 18 to 60, for the current year, from [KWSP's i-Invest page](https://www.kwsp.gov.my/en/member/savings/i-invest) | By hand, every January |
 | `src/data/poverty.json` | [Poverty in Malaysia 2024](https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024), DOSM: average Poverty Line Income for a household | By hand, after each Household Income Survey |
 | `src/data/body.json` | Average height by sex, measured, adults 18–59: [Malaysian Adult Nutrition Survey 2014](https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf), Table 9.2. BMI bands by sex, 2024: [NCD-RisC](https://www.ncdrisc.org/data-downloads.html) | By hand, when either source has a new release |
 | `src/data/health.json` | [National Health and Morbidity Survey 2023](https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf) fact sheet | By hand, after the next survey of all adults (NHMS 2025 covered ages 60 and over only) |
 
-Each file has a `verified` flag. While it is `false`, the footer says that figure is still being checked. Set it to `true` once the figures match the published report.
+Each file has a `verified` flag. While it is `false`, the sources popup says that figure is still being checked. Set it to `true` once the figures match the published report.
 
 ### EPF Basic Savings: yearly update
 
@@ -202,7 +202,7 @@ Each January, copy the new table for all ages from KWSP's i-Invest page into `ep
 
 DOSM publishes a median and a mean for each survey, not the full distribution. `src/lib/calc.ts` models pay as lognormal, using the median for its centre and the mean/median ratio for its spread. "Top 23%", "out-earn 62 in 100" and the age group's middle half come from that model, so they are estimates. The page says so.
 
-Height ranks treat height as normally distributed around the measured average. The survey doesn't publish the spread, so it's assumed: 7 cm for men, 6 cm for women. The footer says so.
+Height ranks treat height as normally distributed around the measured average. The survey doesn't publish the spread, so it's assumed: 7 cm for men, 6 cm for women. The sources popup says so.
 
 There are two sets of BMI cut-offs in the data. The user's own range uses the Ministry of Health's (overweight from 23, obese from 27.5). The national bands and the "overweight or obese" figure use the WHO's (25 and 30), because that's how they are published; both state the BMI numbers they use.
 
@@ -222,8 +222,9 @@ src/
     FactsCard             Malaysia in numbers
     HeightCard            height against the average for your sex
     BmiCard               BMI, normal weight range and national bands
-    Popup                 popup with a title and points (sheet on phones), used by PrivacyDialog and Verdict
+    Popup                 popup with a title and points (sheet on phones), used by PrivacyDialog, SourcesDialog and Verdict
     PrivacyDialog         privacy popup
+    SourcesDialog         data sources popup, one entry per source with a link
     ShareDialog           share popup: picture preview, tick boxes, Share and Save image
     SiteHeader, SiteFooter   header (logo, tagline, EN/BM, Share) and footer
   lib/calc.ts             percentile maths, verdict levels, EPF lookup, height and BMI (tested)

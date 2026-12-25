@@ -1,8 +1,10 @@
 {
   "source": "DOSM, Household Income Survey Report 2024",
+  "sourceUrl": "https://storage.dosm.gov.my/hies/household_income_2024.pdf",
   "year": 2024,
-  "verified": false,
-  "note": "Widely quoted cut-offs. Check against the DOSM report and set verified to true.",
+  "verified": true,
+  "checkedOn": "2026-12-25",
+  "note": "Entered by hand. Checked against the report (PDF pages 68, 69 and 224): B40 below RM5,860, M40 RM5,860 to RM12,679, T20 RM12,680 and above.",
   "b40Below": 5860,
   "t20From": 12680
 }

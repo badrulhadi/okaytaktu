@@ -201,18 +201,20 @@ export const ms: Messages = {
   factWeightNote: (before: string) => `orang dewasa mempunyai BMI 25 atau lebih, naik daripada ${before} pada 2011.`,
 
   sourcesTitle: 'Sumber data',
-  sourcesBody: (hiesYear: number, salaryYear: number) =>
-    `Survei Gaji & Upah ${salaryYear} (pekerja sepenuh masa warganegara Malaysia) dan Survei Pendapatan Isi Rumah ${hiesYear}, Jabatan Perangkaan Malaysia. Kedudukan ialah anggaran berdasarkan angka yang diterbitkan setiap survei: panduan, bukan kedudukan rasmi.`,
-  provisional: 'Masih disemak dengan laporan DOSM:',
-  provisionalSalary: 'median dan min gaji',
-  provisionalGroups: 'had B40/M40/T20',
-  epfSource: (year: number) => `Simpanan Asas ${year}: Kumpulan Wang Simpanan Pekerja (KWSP).`,
-  povertySource: (year: number) => `Garis kemiskinan: purata Pendapatan Garis Kemiskinan (PGK) ${year}, Jabatan Perangkaan Malaysia.`,
-  minWageSource: 'Gaji minimum: Perintah Gaji Minimum 2024; kenaikan Jun 2027 diumumkan dalam Belanjawan 2027.',
-  heightSource: (year: number) =>
-    `Tinggi: Tinjauan Pemakanan Dewasa Malaysia ${year}, Kementerian Kesihatan. Laporan hanya memberi purata, jadi kedudukan tinggi mengandaikan serakan biasa (7 cm bagi lelaki, 6 cm bagi wanita).`,
-  bmiSource: (year: number) => `BMI ${year}: anggaran bagi Malaysia oleh NCD Risk Factor Collaboration (NCD-RisC).`,
-  healthSource: (year: number) => `Angka kesihatan: Tinjauan Kebangsaan Kesihatan dan Morbiditi ${year}, Kementerian Kesihatan.`,
+  sourcesShort: 'DOSM, KWSP, Kementerian Kesihatan dan NCD-RisC. Kedudukan ialah anggaran.',
+  sourcesAll: 'Lihat semua sumber',
+  sourcesNote: 'Kedudukan ialah anggaran berdasarkan angka yang diterbitkan setiap survei: panduan, bukan kedudukan rasmi.',
+  sourceList: {
+    pay: (year: number) => ({ title: 'Gaji.', body: `Survei Gaji & Upah ${year}, Jabatan Perangkaan Malaysia (DOSM). Pekerja sepenuh masa warganegara Malaysia.` }),
+    groups: (year: number) => ({ title: 'B40, M40 dan T20.', body: `Survei Pendapatan Isi Rumah ${year}, DOSM.` }),
+    poverty: (year: number) => ({ title: 'Garis kemiskinan.', body: `Purata Pendapatan Garis Kemiskinan (PGK) ${year}, DOSM.` }),
+    minWage: { title: 'Gaji minimum.', body: 'Perintah Gaji Minimum 2024. Kenaikan Jun 2027 diumumkan dalam Belanjawan 2027.' },
+    epf: (year: number) => ({ title: 'KWSP.', body: `Simpanan Asas ${year}, Kumpulan Wang Simpanan Pekerja (KWSP).` }),
+    height: (year: number) => ({ title: 'Tinggi.', body: `Tinjauan Pemakanan Dewasa Malaysia ${year}, Kementerian Kesihatan. Ia memberi purata sahaja, jadi kedudukan mengandaikan serakan biasa (7 cm bagi lelaki, 6 cm bagi wanita).` }),
+    bmi: (year: number) => ({ title: 'BMI.', body: `Anggaran bagi Malaysia ${year}, NCD Risk Factor Collaboration (NCD-RisC).` }),
+    health: (year: number) => ({ title: 'Angka kesihatan.', body: `Tinjauan Kebangsaan Kesihatan dan Morbiditi ${year}, Kementerian Kesihatan.` }),
+  },
+  provisional: 'Masih disemak dengan laporan penuh.',
   adviceTitle: 'Bukan nasihat kewangan atau perubatan',
   adviceBody: 'Sekadar perspektif. Membandingkan diri boleh buat resah; data ialah penawarnya.',
 };

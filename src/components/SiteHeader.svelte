@@ -12,7 +12,7 @@
       <button type="button" aria-pressed={app.lang === 'en'} onclick={() => app.setLang('en')}>EN</button>
       <button type="button" aria-pressed={app.lang === 'ms'} onclick={() => app.setLang('ms')}>BM</button>
     </div>
-    <a class="link" href="#sources">{app.t.sources}</a>
+    <button type="button" class="link" aria-haspopup="dialog" onclick={() => (app.sourcesOpen = true)}>{app.t.sources}</button>
     <button type="button" class="share" aria-haspopup="dialog" onclick={() => (app.shareOpen = true)}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
         <circle cx="18" cy="5" r="3" />
@@ -115,7 +115,13 @@
     align-items: center;
     min-height: 44px;
     padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--cream);
+    font: inherit;
     font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .share {
     display: inline-flex;
