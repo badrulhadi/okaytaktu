@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  Draws public/link-preview.png, the picture chat apps show for the site link.
+  To change it: edit below, run `npm run dev`, open
+  http://localhost:5173/scripts/link-preview.html, click the picture to save it,
+  and replace the file in public/. Keep survey figures off it, so it never goes
+  out of date. Some apps crop it to a square, so what matters stays in the middle.
+-->
+<html lang="en">
+  <meta charset="UTF-8" />
+  <title>Link preview</title>
+  <canvas width="1200" height="630" style="width: 100%; cursor: pointer"></canvas>
+  <script type="module">
+    import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+    const FONT = "'Plus Jakarta Sans Variable'";
+    const canvas = document.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    await Promise.all([600, 700, 800].map((w) => document.fonts.load(`${w} 40px ${FONT}`)));
+
+    const text = (s, x, y, weight, size, color) => {
+      ctx.font = `${weight} ${size}px ${FONT}`;
+      ctx.fillStyle = color;
+      ctx.fillText(s, x, y);
+      return ctx.measureText(s).width;
+    };
+    const width = (s, weight, size) => {
+      ctx.font = `${weight} ${size}px ${FONT}`;
+      return ctx.measureText(s).width;
+    };
+    const centred = (s, y, weight, size, color) => text(s, 600 - width(s, weight, size) / 2, y, weight, size, color);
+    const pill = (x, y, w, h, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    };
+
+    ctx.fillStyle = '#1b1f3b';
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // The salary card's dots down both sides, with one "you".
+    for (let row = 0; row < 11; row++) {
+      for (let col = 0; col < 4; col++) {
+        for (const right of [false, true]) {
+          const you = right && row === 3 && col === 1;
+          const x = right ? 1200 - 56 - col * 50 : 56 + col * 50;
+          ctx.fillStyle = you ? '#e4572e' : row < 4 ? '#4b4f73' : '#ffc93c';
+          ctx.beginPath();
+          ctx.arc(x, 65 + row * 50, you ? 21 : 15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Logo
+    const w = width('OKAYTAK?', 800, 104);
+    const mark = text('OKAYTAK', 600 - w / 2, 178, 800, 104, '#fff8ec');
+    text('?', 600 - w / 2 + mark, 178, 800, 104, '#ffc93c');
+    centred('Where do you stand in Malaysia?', 240, 600, 34, '#c9cce6');
+
+    // Headline
+    pill(290, 290, 620, 170, 32, '#ffc93c');
+    centred('Are you doing okay?', 364, 800, 54, '#1b1f3b');
+    centred('Let’s see.', 430, 800, 54, '#1b1f3b');
+
+    // What it compares
+    const topics = ['Pay', 'EPF', 'Height', 'BMI'];
+    const sizes = topics.map((t) => width(t, 700, 32) + 56);
+    let x = 600 - (sizes.reduce((a, b) => a + b) + 16 * (topics.length - 1)) / 2;
+    topics.forEach((t, i) => {
+      pill(x, 500, sizes[i], 64, 32, '#fff8ec');
+      text(t, x + 28, 543, 700, 32, '#1b1f3b');
+      x += sizes[i] + 16;
+    });
+
+    canvas.onclick = () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'link-preview.png';
+      a.click();
+    };
+    canvas.dataset.ready = 'yes';
+  </script>
+</html>

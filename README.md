@@ -8,7 +8,7 @@
 | Tagline (beside the logo) | Where do you stand in Malaysia? | Di mana kedudukan anda di Malaysia? |
 | Form headline | Are you doing okay? **Let’s see.** | Adakah anda okay? **Jom tengok.** |
 
-The title, tagline and headline live in `src/lib/i18n/en.ts` and `ms.ts` (`pageTitle`, `tagline`, `headline`, `headlineAnswer`). The English title is also in `index.html`, for the first load.
+The title, tagline and headline live in `src/lib/i18n/en.ts` and `ms.ts` (`pageTitle`, `tagline`, `headline`, `headlineAnswer`). The English title is also in `index.html`, for the first load and the link preview.
 
 Front end only. Everything is calculated in the browser.
 
@@ -80,6 +80,8 @@ Every picture also has the logo, tagline, a source line that names the surveys b
 | **Save image** / **Simpan gambar** | Downloads `okaytak.png` only |
 
 **The link is only the site address.** It's for inviting others, so it never carries the user's numbers. Some apps (Instagram, for example) drop the text and keep only the picture, which is why the address is also printed on it.
+
+**Link preview:** when the link is pasted in WhatsApp, Telegram, Facebook or X, the app shows a card with a picture, the title and a short description. It's the same for everyone and holds no results. The text is in the `og:` tags in `index.html`, and the picture is `public/link-preview.png`, drawn by `scripts/link-preview.html` (steps inside). The card is in English only, because these apps read the page without running it. The tags hold the site's full address, so change them if the domain changes. Apps keep old previews for a while; [Facebook's Sharing Debugger](https://developers.facebook.com/tools/debug/) can refresh Facebook's copy.
 
 Choices are remembered while the page stays open, and reset to the defaults on reload. The code is in `ShareDialog.svelte` (popup and buttons) and `lib/shareImage.ts` (drawing).
 
@@ -165,6 +167,7 @@ Files Cloudflare reads:
 | `.node-version` | Node version for the build |
 | `public/_headers` | Security policy (the page can only contact its own address and Cloudflare Web Analytics) and long caching for `assets/` |
 | `public/404.html` | Shown for unknown addresses |
+| `public/link-preview.png` | Picture shown when the site link is shared |
 
 **Visitor counts:** after the first deploy, open the project's **Metrics** tab and choose **Enable** under Web Analytics. Cloudflare adds its script on the next deploy, so there is nothing to add to the code. Any other analytics tool needs changes to `public/_headers` and the privacy popup first.
 
