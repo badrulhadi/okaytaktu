@@ -4,7 +4,6 @@
   import EpfCard from './components/EpfCard.svelte';
   import FactsCard from './components/FactsCard.svelte';
   import GroupsCard from './components/GroupsCard.svelte';
-  import HealthFactsCard from './components/HealthFactsCard.svelte';
   import HeightCard from './components/HeightCard.svelte';
   import IncomeForm from './components/IncomeForm.svelte';
   import SalaryCard from './components/SalaryCard.svelte';
@@ -13,7 +12,7 @@
   import SiteFooter from './components/SiteFooter.svelte';
   import SiteHeader from './components/SiteHeader.svelte';
   import Verdict from './components/Verdict.svelte';
-  import { app, SHOW_VERDICT } from './lib/state.svelte';
+  import { app } from './lib/state.svelte';
 
   app.init();
 
@@ -32,25 +31,16 @@
     <IncomeForm />
   </aside>
   <main id="results">
-    {#if SHOW_VERDICT}
-      <Verdict />
-    {/if}
+    <Verdict />
     <div class="cards">
       <SalaryCard />
       <AgeCard />
       <EpfCard />
+      <BmiCard />
+      <HeightCard />
       <GroupsCard />
       <div class="wide">
         <FactsCard />
-      </div>
-      <header class="section">
-        <h2>{app.t.healthTitle}</h2>
-        <p>{app.t.healthNote}</p>
-      </header>
-      <HeightCard />
-      <BmiCard />
-      <div class="wide">
-        <HealthFactsCard />
       </div>
     </div>
   </main>
@@ -94,21 +84,6 @@
   }
   .wide {
     grid-column: 1 / -1;
-  }
-  /* Health is its own topic, so it gets a labelled break. */
-  .section {
-    grid-column: 1 / -1;
-    padding-top: 12px;
-  }
-  .section h2 {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.2;
-  }
-  .section p {
-    margin: 2px 0 0;
-    font-size: 14px;
-    color: var(--ink-3);
   }
   @media (max-width: 1100px) {
     .cards {

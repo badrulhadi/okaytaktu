@@ -1,28 +1,42 @@
 <script lang="ts">
-  import { app } from '../lib/state.svelte';
+  import { formatRinggit } from '../lib/calc';
+  import { app, minimumWage, poverty } from '../lib/state.svelte';
+  import Popup from './Popup.svelte';
+
+  let howOpen = $state(false);
+
+  const okay = $derived(app.checks.filter((c) => c.okay).length);
 </script>
 
 <section class="verdict" aria-live="polite">
-  <span class="word">{app.hasVerdict ? app.t.verdict[app.verdict] : app.t.verdictNone}</span>
-  <p>
-    {app.hasVerdict
-      ? app.t.verdictSummary(
-          app.salaryOutOf100,
-          app.ageGroup ? { n: app.ageOutOf100, label: app.ageGroup.label } : null,
-        )
-      : app.t.verdictNeed}
-    {#if app.hasVerdict && app.verdictRising}
-      <span class="rising">{app.t.verdictRising}</span>
-    {/if}
-  </p>
+  {#if app.hasVerdict}
+    <span class="word">{app.t.verdict[app.verdict]}</span>
+    <div class="detail">
+      <p>{app.t.verdictCount(okay, app.checks.length)}</p>
+      <ul>
+        {#each app.checks as c (c.key)}
+          <li class:okay={c.okay}>{app.t.checks[c.key]}: {c.okay ? app.t.checkOkay : app.t.checkLook}</li>
+        {/each}
+        {#if app.epfTarget !== null && !app.hasEpf}
+          <li class="skipped">{app.t.checks.savings}: {app.t.checkAddEpf}</li>
+        {/if}
+      </ul>
+      <button type="button" class="how" aria-haspopup="dialog" onclick={() => (howOpen = true)}>{app.t.verdictHow}</button>
+    </div>
+  {:else}
+    <span class="word">{app.t.verdictNone}</span>
+    <div class="detail"><p>{app.t.verdictNeed}</p></div>
+  {/if}
 </section>
 
+<Popup
+  bind:open={howOpen}
+  title={app.t.verdictHow}
+  points={app.t.verdictPoints(formatRinggit(poverty.line), formatRinggit(minimumWage.monthly), app.verdictRising)}
+  note={app.t.verdictNote}
+/>
+
 <style>
-  .rising {
-    display: block;
-    margin-top: 4px;
-    font-weight: 500;
-  }
   .verdict {
     background: var(--yellow);
     border-radius: 18px;
@@ -38,11 +52,52 @@
     line-height: 1;
     letter-spacing: -0.02em;
   }
+  .detail {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
   p {
-    flex: 1 1 280px;
     margin: 0;
     font-size: 16px;
+    font-weight: 700;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  li {
+    padding: 4px 12px;
+    border: 1.5px solid var(--navy);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .okay {
+    background: var(--navy);
+    color: var(--yellow);
+  }
+  .skipped {
+    border-style: dashed;
+    font-weight: 500;
+  }
+  .how {
+    align-self: flex-start;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-size: 13px;
     font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
   @media (max-width: 600px) {
     .verdict {
@@ -54,6 +109,10 @@
     }
     p {
       font-size: 14px;
+    }
+    li {
+      padding: 3px 10px;
+      font-size: 13px;
     }
   }
 </style>

@@ -1,6 +1,6 @@
 # OkayTak?
 
-"Okay tak?" is Malaysian for "okay or not?". OkayTak? shows how your monthly salary compares with other Malaysians, overall and with people your age, and whether your EPF savings are above or below KWSP's Basic Savings target. A separate health section compares height and BMI. It uses official data from the Department of Statistics Malaysia (DOSM) the Employees Provident Fund (KWSP) and the Ministry of Health, plus BMI estimates from NCD-RisC. English and Bahasa Malaysia.
+"Okay tak?" is Malaysian for "okay or not?". OkayTak? shows how your monthly salary compares with other Malaysians, overall and with people your age, and whether your EPF savings are above or below KWSP's Basic Savings target. It also compares height and BMI, and sums up pay, savings and health in one overall result. It uses official data from the Department of Statistics Malaysia (DOSM) the Employees Provident Fund (KWSP) and the Ministry of Health, plus BMI estimates from NCD-RisC. English and Bahasa Malaysia.
 
 | | English | Bahasa Malaysia |
 |---|---|---|
@@ -39,22 +39,16 @@ The page opens with a sample person (age 30, male, 167 cm, 62 kg, RM3,500) so th
 
 | Part | What it shows |
 |---|---|
-| **Verdict** (yellow band) | **Hidden for now** (`SHOW_VERDICT` in `src/lib/state.svelte.ts`). A word that changes with your rank, then "You out-earn n in 100 Malaysian employees and m in 100 aged x–y." See [Verdict levels](#verdict-levels). |
+| **Overall result** (yellow band) | A word, how many checks are okay ("2 of 3 okay."), and each check: pay, savings, health. See [Overall result](#overall-result). |
 | **Your salary** | "Top x%" of Malaysian employees. A grid of 100 dots: the lowest earners in the bottom row, the highest in the top row, labelled "Top 20%" and "Bottom 20%". Your dot is orange. Then a note that the survey covers full-time employees who are Malaysian citizens, and "Half of Malaysian employees earn under RM2,940. You earn 1.2× that." |
 | **Your age group** | "Top x%" of your 5-year age group. A strip showing the middle half of that group (25th to 75th percentile), its midpoint and your dot. "Half of 30–34-year-olds earn between RMa and RMb." If the model's lower edge would fall below the minimum wage (it does for 15–24 and 60–64), the range starts at the minimum wage instead: the model has no wage floor, but the survey covers only full-time employees. Then the age group whose midpoint is closest to your pay, counting only ages up to the pay peak (40–44), since pay falls after that. |
 | **EPF Basic Savings** | Above or below the Basic Savings target for your exact age, by how much, with a bar. Without a balance it shows only the target. |
-| **B40, M40 and T20** | Explains that these are household-income groups, and which group you'd be in if your salary were your household's only income. Never shown as a rank. |
-| **Malaysia in numbers** | Typical (median) monthly salary, typical household income, the pay gap between women and men, and the minimum wage with the next announced rate. Each says in plain words what it means ("Half of Malaysian employees earn less than this"). |
-
-**Your health** follows under its own heading. It is separate from pay and never affects the verdict:
-
-| Part | What it shows |
-|---|---|
-| **Your height** | "63 in 100 Malaysian men are shorter than you", and a strip with the average for your sex |
 | **Your BMI** | BMI, its Ministry of Health range (cut-offs 18.5, 23 and 27.5), the normal weight range for your height, and how Malaysian men or women are spread across BMI bands with yours marked. Not ranked, on purpose. |
-| **Malaysia's health in numbers** | Adults with diabetes, high blood pressure, a BMI of 25 or more, and too little sleep |
+| **Your height** | "63 in 100 Malaysian men are shorter than you", and a strip with the average for your sex |
+| **B40, M40 and T20** | Explains that these are household-income groups, and which group you'd be in if your salary were your household's only income. If that salary is under the average poverty line, it says so in the same "only income" terms. Never shown as a rank. |
+| **Malaysia in numbers** | Six figures: typical (median) monthly salary, the pay gap between women and men, and the minimum wage with the next announced rate. Then adults with diabetes, high blood pressure and a BMI of 25 or more. Each says in plain words what it means ("Half of Malaysian employees earn less than this"). |
 
-Both can go on the [share](#share) picture: height rank by default, BMI only if ticked.
+Height and BMI can go on the [share](#share) picture: height rank by default, BMI only if ticked.
 
 **Header:** the OKAYTAK? logo with the tagline beside it (under it on phones), the EN / BM switch, a link to the sources, and **Share** (with a share icon), which opens the share popup.
 
@@ -68,6 +62,7 @@ Both can go on the [share](#share) picture: height rank by default, BMI only if 
 
 | Option | Default | On the picture |
 |---|---|---|
+| My overall result | On | The word only ("Okay lah."). Not the count or the checks, which would make the BMI check easier to work out. The word can still hint at it: "Okay lah." beside good pay and savings means BMI is outside the normal range |
 | My salary rank | On | "Top 40%" of Malaysian employees |
 | My rank for my age | On (greyed out without an age) | "Top 37%" of 30–34-year-olds |
 | EPF above or below target | On (greyed out without an EPF balance, with a hint to enter one) | An "Above target" or "Below target" pill, with no amounts |
@@ -88,22 +83,26 @@ Every picture also has the logo, tagline, a source line that names the surveys b
 
 Choices are remembered while the page stays open, and reset to the defaults on reload. The code is in `ShareDialog.svelte` (popup and buttons) and `lib/shareImage.ts` (drawing).
 
-### Verdict levels
+### Overall result
 
-The verdict is hidden for now, on the page and on the share picture. Set `SHOW_VERDICT` to `true` in `src/lib/state.svelte.ts` to bring both back.
+Three checks that count equally:
 
-The verdict uses your rank among people **your age** when an age is entered, and among all Malaysian employees otherwise. That's fairer to young workers, who usually earn less.
-
-| People who earn less than you (out of 100) | English | Malay |
+| Check | Okay when | Counted |
 |---|---|---|
-| 90 or more | Power lah. | Power lah. |
-| 70 to 89 | Steady lah. | Steady je. |
-| 40 to 69 | Okay lah. | Okay je. |
-| 20 to 39 | Getting there. | Sikit lagi. |
-| Under 20 | Slowly, slowly. | Perlahan-lahan. |
-| No salary entered | Jom check. | Jom semak. |
+| Pay | You out-earn at least 40 in 100 people your age, **or** earn the average household poverty line (RM2,705) or more. Never okay below the minimum wage (RM1,700) | Always |
+| Savings | EPF Akaun Persaraan is at or above Basic Savings for your age | Only with a balance entered, ages 18 to 60 |
+| Health | BMI is in the Ministry of Health normal range (18.5 to below 23) | Always |
 
-People under 40 in the bottom two levels also see "Pay usually keeps rising until your early 40s."
+| Checks okay | English | Malay |
+|---|---|---|
+| All | Power lah. | Power lah. |
+| At least half | Okay lah. | Okay je. |
+| Fewer than half | Slowly, slowly. | Perlahan-lahan. |
+| Form not complete | Jom check. | Jom semak. |
+
+The poverty line is a household figure, so it's used only as a floor that one salary can reach by itself. Nobody is called poor. Without it, someone aged 42 on RM3,200 would not pass; without the minimum wage rule, someone aged 22 on RM1,650 would.
+
+It's a count, not a score out of 100: no official source says how to weigh pay against savings or BMI, so any weights would be made up. A check that isn't okay says "worth a look". Height isn't a check. **How is this worked out?** in the band opens a popup with the rules, which also says it's a quick guide, not a full picture of wellbeing. For people under 40 whose pay isn't okay yet, the popup adds "Pay usually keeps rising until your early 40s."
 
 ## Privacy
 
@@ -179,6 +178,7 @@ The data is bundled into the app at build time. The browser never calls any of t
 | `src/data/income-groups.json` | B40/M40/T20 cut-offs from the Household Income Survey Report | By hand |
 | `src/data/minimum-wage.json` | Minimum wage RM1,700 (Minimum Wages Order 2024), and RM2,000 from June 2027 as announced in Budget 2027 (not yet gazetted) | By hand, when a new order is gazetted |
 | `src/data/epf-basic-savings.json` | Basic Savings in Akaun Persaraan for each age from 18 to 60, for the current year, from [KWSP's i-Invest page](https://www.kwsp.gov.my/en/member/savings/i-invest) | By hand, every January |
+| `src/data/poverty.json` | [Poverty in Malaysia 2024](https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024), DOSM: average Poverty Line Income for a household | By hand, after each Household Income Survey |
 | `src/data/body.json` | Average height by sex, measured, adults 18–59: [Malaysian Adult Nutrition Survey 2014](https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf), Table 9.2. BMI bands by sex, 2024: [NCD-RisC](https://www.ncdrisc.org/data-downloads.html) | By hand, when either source has a new release |
 | `src/data/health.json` | [National Health and Morbidity Survey 2023](https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf) fact sheet | By hand, after the next survey of all adults (NHMS 2025 covered ages 60 and over only) |
 
@@ -214,7 +214,7 @@ src/
   app.css                 colours, type and shared card classes
   components/
     IncomeForm            form, phone collapse and summary, privacy link
-    Verdict               yellow verdict band
+    Verdict               yellow overall result band
     SalaryCard            Top x% and the 100-dot grid
     AgeCard               age-group rank and middle-half strip
     EpfCard               EPF above/below Basic Savings
@@ -222,9 +222,8 @@ src/
     FactsCard             Malaysia in numbers
     HeightCard            height against the average for your sex
     BmiCard               BMI, normal weight range and national bands
-    HealthFactsCard       Malaysia's health in numbers
-    FactGrid              the four-figure grid both "in numbers" cards use
-    PrivacyDialog         privacy popup (sheet on phones)
+    Popup                 popup with a title and points (sheet on phones), used by PrivacyDialog and Verdict
+    PrivacyDialog         privacy popup
     ShareDialog           share popup: picture preview, tick boxes, Share and Save image
     SiteHeader, SiteFooter   header (logo, tagline, EN/BM, Share) and footer
   lib/calc.ts             percentile maths, verdict levels, EPF lookup, height and BMI (tested)

@@ -9,6 +9,7 @@ export const en = {
   share: 'Share',
   shareTitle: 'Share your result',
   shareIntro: 'Pick what goes on the image. It’s made on your device; only you decide where it goes.',
+  shareOverall: 'My overall result',
   shareSalary: 'My salary rank',
   shareAge: 'My rank for my age',
   shareEpf: 'EPF above or below target',
@@ -79,22 +80,34 @@ export const en = {
   random: 'Try a random Malaysian',
 
   verdict: {
-    top: 'Power lah.',
-    well: 'Steady lah.',
-    middle: 'Okay lah.',
-    getting: 'Getting there.',
-    early: 'Slowly, slowly.',
+    all: 'Power lah.',
+    half: 'Okay lah.',
+    few: 'Slowly, slowly.',
   } as Record<VerdictLevel, string>,
   verdictNone: 'Jom check.',
-  verdictRising: 'Pay usually keeps rising until your early 40s.',
-  verdictSummary: (n: number, age: { n: number; label: string } | null) => {
-    const parts = [`${n} in 100 Malaysian employees`];
-    if (age) parts.push(`${age.n} in 100 aged ${age.label}`);
-    const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-    return `You out-earn ${list}.`;
-  },
+  verdictCount: (okay: number, all: number) => `${okay} of ${all} okay.`,
+  checks: { pay: 'Pay', savings: 'Savings', health: 'Health' },
+  checkOkay: 'okay',
+  checkLook: 'worth a look',
+  checkAddEpf: 'add your EPF to include',
+  verdictHow: 'How is this worked out?',
+  /** `rising` adds the note for people under 40 whose pay isn't okay yet. */
+  verdictPoints: (line: string, min: string, rising: boolean) => [
+    {
+      title: 'Pay.',
+      body:
+        `Okay if you out-earn at least 40 in 100 people your age, or earn ${line} or more, the average household poverty line. Never okay below the ${min} minimum wage.` +
+        (rising ? ' Pay usually keeps rising until your early 40s.' : ''),
+    },
+    {
+      title: 'Savings.',
+      body: 'Okay if your EPF Akaun Persaraan has reached KWSP’s Basic Savings for your age. Not counted if you leave it empty or are over 60.',
+    },
+    { title: 'Health.', body: 'Okay if your BMI is in the Ministry of Health’s normal range, from 18.5 to below 23.' },
+  ],
+  verdictNote: 'A quick guide, not a full picture of your wellbeing.',
   verdictEmpty: 'Enter your salary to see where you stand.',
-  verdictNeed: 'Enter your age and salary to see where you stand.',
+  verdictNeed: 'Complete the form to see your overall result.',
 
   top: (top: string) => `Top ${top}%`,
   you: 'You',
@@ -124,14 +137,13 @@ export const en = {
   groupsKicker: 'B40, M40 and T20',
   groupsBody: 'These groups use household income: everyone under one roof, added together. Not one salary.',
   soleEarner: (group: IncomeGroup) => `If your salary were your household’s only income: ${group}.`,
+  soleEarnerPoor: (line: string) => `That would be below the average household poverty line of ${line}. The real line depends on family size and place.`,
   t20Range: (from: string) => `${from}+`,
   b40Range: (below: string) => `under ${below}`,
 
   factsKicker: 'Malaysia in numbers',
   factSalary: 'Monthly salary',
   factSalaryNote: 'Half of Malaysian employees earn less than this, half earn more.',
-  factHousehold: 'Monthly household income',
-  factHouseholdNote: 'All earners in a home added together. Half of households have less than this.',
   factGap: 'Women vs men',
   factGapValue: (pct: number) => `${pct}% less`,
   factGapNote: (women: string, men: string) => `Half of women employees earn less than ${women}; for men it’s ${men}.`,
@@ -152,8 +164,6 @@ export const en = {
   epfNeedAge: 'Enter your age (18 to 60) to see your Basic Savings target.',
   epfOutOfRange: 'KWSP sets Basic Savings targets for ages 18 to 60 only.',
 
-  healthTitle: 'Your health',
-  healthNote: 'Separate from your pay results above.',
   sex: 'Sex',
   sexes: { male: 'Male', female: 'Female' } as Record<Sex, string>,
   height: 'Height',
@@ -184,15 +194,12 @@ export const en = {
   bmiNote:
     'Uses the Ministry of Health cut-offs (18.5, 23 and 27.5). BMI is a rough screen, not a diagnosis: it doesn’t account for muscle, and doesn’t apply in pregnancy.',
 
-  healthFactsKicker: 'Malaysia’s health in numbers',
   factDiabetes: 'Diabetes',
   factDiabetesNote: 'of adults have it. About 2 in 5 of them don’t know.',
   factPressure: 'High blood pressure',
   factPressureNote: 'of adults have it. About 2 in 5 of them don’t know.',
   factWeight: 'Overweight or obese',
   factWeightNote: (before: string) => `of adults have a BMI of 25 or more, up from ${before} in 2011.`,
-  factSleep: 'Not enough sleep',
-  factSleepNote: 'of adults sleep less than 7 hours a day.',
 
   sourcesTitle: 'Data sources',
   sourcesBody: (hiesYear: number, salaryYear: number) =>
@@ -201,6 +208,7 @@ export const en = {
   provisionalSalary: 'salary median and mean',
   provisionalGroups: 'B40/M40/T20 cut-offs',
   epfSource: (year: number) => `Basic Savings ${year}: Employees Provident Fund (KWSP).`,
+  povertySource: (year: number) => `Poverty line: average Poverty Line Income ${year}, Department of Statistics Malaysia.`,
   minWageSource: 'Minimum wage: Minimum Wages Order 2024; June 2027 rise announced in Budget 2027.',
   heightSource: (year: number) =>
     `Height: Malaysian Adult Nutrition Survey ${year}, Ministry of Health. The report gives averages only, so height ranks assume a typical spread (7 cm for men, 6 cm for women).`,

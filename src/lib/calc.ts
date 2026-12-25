@@ -122,17 +122,30 @@ export function basicSavingsFor(age: number, rows: BasicSavingsRow[]): number | 
   return rows.find((r) => r.age === Math.floor(age))?.amount ?? null;
 }
 
-// ---- Verdict ----
+// ---- Overall result ----
 
-export type VerdictLevel = 'top' | 'well' | 'middle' | 'getting' | 'early';
+/** Pay compares well from here: out-earning at least this many in 100 people the same age. */
+export const PAY_OKAY_FROM = 40;
 
-/** The verdict word's level from how many in 100 earn less (0 to 99). */
-export function verdictLevel(outOf100: number): VerdictLevel {
-  if (outOf100 >= 90) return 'top';
-  if (outOf100 >= 70) return 'well';
-  if (outOf100 >= 40) return 'middle';
-  if (outOf100 >= 20) return 'getting';
-  return 'early';
+/**
+ * Whether pay counts as okay: it compares well with people the same age, or it
+ * reaches the average household poverty line by itself. Never below the
+ * minimum wage, however low pay is for that age.
+ */
+export function payOkay(salary: number, ageOutOf100: number, minimumWage: number, povertyLine: number): boolean {
+  return salary >= minimumWage && (ageOutOf100 >= PAY_OKAY_FROM || salary >= povertyLine);
+}
+
+export type VerdictLevel = 'all' | 'half' | 'few';
+
+/**
+ * The overall word's level: every check okay, at least half, or fewer. A plain
+ * count on purpose: no official source says how to weigh pay against savings or BMI.
+ */
+export function verdictLevel(checks: boolean[]): VerdictLevel {
+  const okay = checks.filter(Boolean).length;
+  if (checks.length > 0 && okay === checks.length) return 'all';
+  return okay > 0 && okay * 2 >= checks.length ? 'half' : 'few';
 }
 
 // ---- What the form accepts ----

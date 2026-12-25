@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatRinggit } from '../lib/calc';
   import { canvasToFile, drawShareCard, loadImageFonts, type ShareCard, type ShareRow } from '../lib/shareImage';
-  import { app, body, SHOW_VERDICT, wages } from '../lib/state.svelte';
+  import { app, body, wages } from '../lib/state.svelte';
 
   let dialog: HTMLDialogElement;
   let canvas = $state<HTMLCanvasElement>();
@@ -12,6 +12,7 @@
   // What goes on the image. Ranks and the EPF status are on by default (EPF
   // only shows above/below target, never the balance). The salary amount and
   // BMI are the most personal, so the user has to tick them.
+  let withOverall = $state(true);
   let withSalary = $state(true);
   let withAge = $state(true);
   let withEpf = $state(true);
@@ -42,11 +43,11 @@
     if (withHeight) rows.push({ big: app.t.heightBig(app.heightOutOf100), label: app.t.imgHeight(app.sex) });
     if (withBmi) rows.push({ big: `BMI ${app.bmiValue.toFixed(1)}`, label: app.t.bmiCategories[app.bmiCat] });
     const sources: string[] = [];
-    if (withSalary || withAge) sources.push(`DOSM ${wages.year}`);
+    if (withOverall || withSalary || withAge) sources.push(`DOSM ${wages.year}`);
     if (withHeight) sources.push(`NHMS ${body.height.year}`);
     return {
       tagline: app.t.tagline,
-      verdict: SHOW_VERDICT ? app.t.verdict[app.verdict] : null,
+      verdict: withOverall ? app.t.verdict[app.verdict] : null, // the word only: a count makes the BMI check easier to work out
       rows,
       footer: app.t.imgFooter(sources),
       url: site,
@@ -156,6 +157,7 @@
       <div class="body">
         <canvas bind:this={canvas} class="preview" aria-label={app.t.sharePreview}></canvas>
         <fieldset>
+          <label><input type="checkbox" bind:checked={withOverall} /> {app.t.shareOverall}</label>
           <label><input type="checkbox" bind:checked={withSalary} /> {app.t.shareSalary}</label>
           <label class:off={!canAge}><input type="checkbox" bind:checked={withAge} disabled={!canAge} /> {app.t.shareAge}</label>
           <label class:off={!canEpf}>

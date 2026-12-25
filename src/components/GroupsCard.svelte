@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatRinggit } from '../lib/calc';
-  import { app, groups } from '../lib/state.svelte';
+  import { app, groups, poverty } from '../lib/state.svelte';
 
   const k = (v: number) => `RM${(v / 1000).toFixed(v % 1000 ? 2 : 0)}k`;
 </script>
@@ -26,6 +26,9 @@
 
   {#if app.soleEarnerGroup}
     <p class="sole">{app.t.soleEarner(app.soleEarnerGroup)}</p>
+    {#if app.soleEarnerPoor}
+      <p class="line">{app.t.soleEarnerPoor(formatRinggit(poverty.line))}</p>
+    {/if}
   {/if}
 </article>
 

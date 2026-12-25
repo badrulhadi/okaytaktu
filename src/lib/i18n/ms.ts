@@ -10,6 +10,7 @@ export const ms: Messages = {
   share: 'Kongsi',
   shareTitle: 'Kongsi keputusan anda',
   shareIntro: 'Pilih apa yang ada dalam gambar. Ia dibuat dalam peranti anda; anda sendiri tentukan ke mana ia dikongsi.',
+  shareOverall: 'Keputusan keseluruhan saya',
   shareSalary: 'Kedudukan gaji saya',
   shareAge: 'Kedudukan saya bagi umur saya',
   shareEpf: 'KWSP melebihi atau di bawah sasaran',
@@ -79,22 +80,33 @@ export const ms: Messages = {
   random: 'Cuba profil rawak',
 
   verdict: {
-    top: 'Power lah.',
-    well: 'Steady je.',
-    middle: 'Okay je.',
-    getting: 'Sikit lagi.',
-    early: 'Perlahan-lahan.',
+    all: 'Power lah.',
+    half: 'Okay je.',
+    few: 'Perlahan-lahan.',
   } as Record<VerdictLevel, string>,
   verdictNone: 'Jom semak.',
-  verdictRising: 'Gaji biasanya terus naik sehingga awal umur 40-an.',
-  verdictSummary: (n: number, age: { n: number; label: string } | null) => {
-    const parts = [`${n} daripada 100 pekerja Malaysia`];
-    if (age) parts.push(`${age.n} daripada 100 yang berumur ${age.label} tahun`);
-    const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' dan ' + parts[parts.length - 1] : parts[0];
-    return `Gaji anda melebihi ${list}.`;
-  },
+  verdictCount: (okay: number, all: number) => `${okay} daripada ${all} okay.`,
+  checks: { pay: 'Gaji', savings: 'Simpanan', health: 'Kesihatan' },
+  checkOkay: 'okay',
+  checkLook: 'elok disemak',
+  checkAddEpf: 'isi baki KWSP untuk dikira',
+  verdictHow: 'Bagaimana ini dikira?',
+  verdictPoints: (line: string, min: string, rising: boolean) => [
+    {
+      title: 'Gaji.',
+      body:
+        `Okay jika gaji anda melebihi sekurang-kurangnya 40 daripada 100 orang seumur anda, atau mencapai ${line}, iaitu purata garis kemiskinan isi rumah. Tidak dikira okay jika di bawah gaji minimum ${min}.` +
+        (rising ? ' Gaji biasanya terus naik sehingga awal umur 40-an.' : ''),
+    },
+    {
+      title: 'Simpanan.',
+      body: 'Okay jika Akaun Persaraan KWSP anda mencapai Simpanan Asas bagi umur anda. Tidak dikira jika dibiarkan kosong atau anda berumur lebih 60 tahun.',
+    },
+    { title: 'Kesihatan.', body: 'Okay jika BMI anda dalam julat normal Kementerian Kesihatan, dari 18.5 hingga bawah 23.' },
+  ],
+  verdictNote: 'Panduan ringkas, bukan gambaran penuh kesejahteraan anda.',
   verdictEmpty: 'Masukkan gaji anda untuk melihat kedudukan anda.',
-  verdictNeed: 'Masukkan umur dan gaji anda untuk melihat kedudukan anda.',
+  verdictNeed: 'Lengkapkan borang untuk melihat keputusan keseluruhan anda.',
 
   top: (top: string) => `${top}% teratas`,
   you: 'Anda',
@@ -124,14 +136,13 @@ export const ms: Messages = {
   groupsKicker: 'B40, M40 dan T20',
   groupsBody: 'Golongan ini berdasarkan pendapatan isi rumah: semua ahli serumah, dicampur. Bukan gaji seorang.',
   soleEarner: (group: IncomeGroup) => `Jika gaji anda satu-satunya pendapatan isi rumah: ${group}.`,
+  soleEarnerPoor: (line: string) => `Jumlah itu di bawah purata garis kemiskinan isi rumah, ${line}. Garis sebenar bergantung pada saiz keluarga dan tempat.`,
   t20Range: (from: string) => `${from}+`,
   b40Range: (below: string) => `bawah ${below}`,
 
   factsKicker: 'Malaysia dalam angka',
   factSalary: 'Gaji bulanan',
   factSalaryNote: 'Separuh pekerja Malaysia bergaji kurang daripada ini, separuh lagi lebih.',
-  factHousehold: 'Pendapatan isi rumah bulanan',
-  factHouseholdNote: 'Semua pendapatan dalam satu rumah dicampur. Separuh isi rumah kurang daripada ini.',
   factGap: 'Wanita berbanding lelaki',
   factGapValue: (pct: number) => `${pct}% kurang`,
   factGapNote: (women: string, men: string) => `Separuh pekerja wanita bergaji kurang daripada ${women}; bagi lelaki ${men}.`,
@@ -152,8 +163,6 @@ export const ms: Messages = {
   epfNeedAge: 'Masukkan umur anda (18 hingga 60) untuk melihat sasaran Simpanan Asas.',
   epfOutOfRange: 'KWSP menetapkan sasaran Simpanan Asas bagi umur 18 hingga 60 sahaja.',
 
-  healthTitle: 'Kesihatan anda',
-  healthNote: 'Berasingan daripada keputusan gaji anda di atas.',
   sex: 'Jantina',
   sexes: { male: 'Lelaki', female: 'Wanita' } as Record<Sex, string>,
   height: 'Tinggi',
@@ -184,15 +193,12 @@ export const ms: Messages = {
   bmiNote:
     'Menggunakan had Kementerian Kesihatan (18.5, 23 dan 27.5). BMI ialah saringan kasar, bukan diagnosis: ia tidak mengambil kira otot, dan tidak sesuai semasa hamil.',
 
-  healthFactsKicker: 'Kesihatan Malaysia dalam angka',
   factDiabetes: 'Diabetes',
   factDiabetesNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
   factPressure: 'Tekanan darah tinggi',
   factPressureNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
   factWeight: 'Berlebihan berat badan atau obes',
   factWeightNote: (before: string) => `orang dewasa mempunyai BMI 25 atau lebih, naik daripada ${before} pada 2011.`,
-  factSleep: 'Tidak cukup tidur',
-  factSleepNote: 'orang dewasa tidur kurang daripada 7 jam sehari.',
 
   sourcesTitle: 'Sumber data',
   sourcesBody: (hiesYear: number, salaryYear: number) =>
@@ -201,6 +207,7 @@ export const ms: Messages = {
   provisionalSalary: 'median dan min gaji',
   provisionalGroups: 'had B40/M40/T20',
   epfSource: (year: number) => `Simpanan Asas ${year}: Kumpulan Wang Simpanan Pekerja (KWSP).`,
+  povertySource: (year: number) => `Garis kemiskinan: purata Pendapatan Garis Kemiskinan (PGK) ${year}, Jabatan Perangkaan Malaysia.`,
   minWageSource: 'Gaji minimum: Perintah Gaji Minimum 2024; kenaikan Jun 2027 diumumkan dalam Belanjawan 2027.',
   heightSource: (year: number) =>
     `Tinggi: Tinjauan Pemakanan Dewasa Malaysia ${year}, Kementerian Kesihatan. Laporan hanya memberi purata, jadi kedudukan tinggi mengandaikan serakan biasa (7 cm bagi lelaki, 6 cm bagi wanita).`,

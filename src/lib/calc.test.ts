@@ -15,6 +15,7 @@ import {
   shareBelow,
   topPercent,
   verdictLevel,
+  payOkay,
   bmi,
   bmiBandIndex,
   bmiCategory,
@@ -204,18 +205,38 @@ describe('salary by sex', () => {
   });
 });
 
-describe('verdict level', () => {
-  it('splits ranks at 20, 40, 70 and 90', () => {
-    expect(verdictLevel(0)).toBe('early');
-    expect(verdictLevel(19)).toBe('early');
-    expect(verdictLevel(20)).toBe('getting');
-    expect(verdictLevel(39)).toBe('getting');
-    expect(verdictLevel(40)).toBe('middle');
-    expect(verdictLevel(69)).toBe('middle');
-    expect(verdictLevel(70)).toBe('well');
-    expect(verdictLevel(89)).toBe('well');
-    expect(verdictLevel(90)).toBe('top');
-    expect(verdictLevel(99)).toBe('top');
+describe('pay check', () => {
+  const okay = (salary: number, n: number) => payOkay(salary, n, 1700, 2705);
+
+  it('passes on either test: rank for age, or the poverty line', () => {
+    expect(okay(1900, 40)).toBe(true);
+    expect(okay(1900, 39)).toBe(false);
+    expect(okay(2705, 10)).toBe(true);
+    expect(okay(2704, 10)).toBe(false);
+  });
+
+  it('never passes below the minimum wage', () => {
+    expect(okay(1699, 60)).toBe(false);
+    expect(okay(1700, 60)).toBe(true);
+  });
+});
+
+describe('overall verdict level', () => {
+  it('counts three checks', () => {
+    expect(verdictLevel([true, true, true])).toBe('all');
+    expect(verdictLevel([true, false, true])).toBe('half');
+    expect(verdictLevel([false, false, true])).toBe('few');
+    expect(verdictLevel([false, false, false])).toBe('few');
+  });
+
+  it('counts two checks when savings are skipped', () => {
+    expect(verdictLevel([true, true])).toBe('all');
+    expect(verdictLevel([true, false])).toBe('half');
+    expect(verdictLevel([false, false])).toBe('few');
+  });
+
+  it('has nothing to praise without checks', () => {
+    expect(verdictLevel([])).toBe('few');
   });
 });
 

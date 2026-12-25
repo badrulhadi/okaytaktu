@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, basicSavings, body, groups, health, hies, minimumWage, wages } from '../lib/state.svelte';
+  import { app, basicSavings, body, groups, health, hies, minimumWage, poverty, wages } from '../lib/state.svelte';
 
   const pending = $derived(
     [!wages.verified && app.t.provisionalSalary, !groups.verified && app.t.provisionalGroups].filter(Boolean),
@@ -17,6 +17,10 @@
       <p>
         {app.t.epfSource(basicSavings.year)}
         <a href={basicSavings.sourceUrl} rel="noreferrer">kwsp.gov.my</a>
+      </p>
+      <p>
+        {app.t.povertySource(poverty.year)}
+        <a href={poverty.sourceUrl} rel="noreferrer">dosm.gov.my</a>
       </p>
       <p>
         {app.t.minWageSource}

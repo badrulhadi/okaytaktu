@@ -5,8 +5,16 @@
   "verified": true,
   "checkedOn": "2026-12-23",
   "note": "Entered by hand. Percent of adults 18+. Overweight or obese here means BMI 25 or more (WHO), and the 2011 figure is from the key findings booklet. NHMS 2025 covered ages 60 and above only.",
-  "diabetes": { "all": 15.6, "unaware": 5.9 },
-  "highBloodPressure": { "all": 29.2, "unaware": 11.9 },
-  "overweightOrObese": { "all": 54.4, "in2011": 44.5 },
-  "shortSleep": { "all": 37.7 }
+  "diabetes": {
+    "all": 15.6,
+    "unaware": 5.9
+  },
+  "highBloodPressure": {
+    "all": 29.2,
+    "unaware": 11.9
+  },
+  "overweightOrObese": {
+    "all": 54.4,
+    "in2011": 44.5
+  }
 }

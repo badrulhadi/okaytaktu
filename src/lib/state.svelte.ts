@@ -8,6 +8,7 @@ import health from '../data/health.json';
 import hies from '../data/hies.json';
 import minimumWage from '../data/minimum-wage.json';
 import groups from '../data/income-groups.json';
+import poverty from '../data/poverty.json';
 import wages from '../data/wages.json';
 import {
   ageGroupFor,
@@ -25,6 +26,7 @@ import {
   parseHeight,
   parseMeasure,
   parseRinggit,
+  payOkay,
   shareBelow,
   topPercent,
   verdictLevel,
@@ -38,15 +40,12 @@ export type Lang = 'en' | 'ms';
 export type AgeGroupInfo = (typeof wages.ageGroups)[number];
 
 const LANG_KEY = 'okaytak.lang';
-/**
- * The verdict word ("Okay lah.") is hidden for now, on the page and on the
- * share picture. It only covers pay, while the site now covers health too.
- * Set to true to bring both back.
- */
-export const SHOW_VERDICT: boolean = false;
 
 // A sample person, so the page opens with results. Reset goes back to it.
 const DEFAULTS = { salary: '3500', age: '30', sex: 'male' as Sex, height: '167', weight: '62' };
+
+/** What the overall result looks at. */
+export type CheckKey = 'pay' | 'savings' | 'health';
 
 /** Every field with a rule. All are required except EPF: not everyone has it. */
 export type Field = 'age' | 'height' | 'weight' | 'salary' | 'epf';
@@ -103,8 +102,6 @@ class AppState {
   hasAge = $derived(this.valid.age);
   salary = $derived(this.hasSalary ? parseRinggit(this.salaryText) : 0);
   age = $derived(this.hasAge ? parseRinggit(this.ageText) : 0);
-  /** The verdict compares by age, so it needs both. */
-  hasVerdict = $derived(this.hasSalary && this.hasAge);
 
   salaryShare = $derived(shareBelow(this.salary, wages.median, wages.mean));
   salaryOutOf100 = $derived(outOf100(this.salaryShare));
@@ -117,25 +114,20 @@ class AppState {
   ageTop = $derived(topPercent(this.ageShare));
 
   /**
-   * The verdict word compares with people the same age, which is fairer for
-   * young workers. Shown only when `hasVerdict`.
-   */
-  verdict = $derived(verdictLevel(this.ageGroup ? this.ageOutOf100 : this.salaryOutOf100));
-  /** Under 40 and in the bottom two levels: pay usually still rises from here. */
-  verdictRising = $derived(this.hasAge && this.age < 40 && (this.verdict === 'getting' || this.verdict === 'early'));
-
-  /**
    * The group a household would be in if this salary were its only income.
    * Not the user's group: B40/M40/T20 depend on the whole household's income.
    */
   soleEarnerGroup = $derived(this.hasSalary ? incomeGroup(this.salary, groups) : null);
+
+  /** As above: a household living on this salary alone would be under the average poverty line. */
+  soleEarnerPoor = $derived(this.hasSalary && this.salary < poverty.line);
 
   /** Akaun Persaraan balance, compared with KWSP's Basic Savings level for the user's age. */
   hasEpf = $derived(this.valid.epf && this.epfText.trim() !== '');
   epf = $derived(this.hasEpf ? parseRinggit(this.epfText) : 0);
   epfTarget = $derived(this.hasAge ? basicSavingsFor(this.age, basicSavings.byAge) : null);
 
-  // ---- Health: its own section, never linked to salary or the verdict. ----
+  // ---- Height and BMI ----
   height = $derived(this.valid.height ? parseHeight(this.heightText) : 0);
   weight = $derived(this.valid.weight ? parseMeasure(this.weightText) : 0);
   /** Average height for the user's sex; null while the height is not valid. */
@@ -150,6 +142,20 @@ class AppState {
   /** How BMI is spread among adults of the user's sex. */
   bmiBands: BmiBand[] = $derived(body.bmi[this.sex]);
   bmiBand = $derived(this.bmiValue ? bmiBandIndex(this.bmiValue, this.bmiBands) : -1);
+
+  // ---- Overall result: three yes/no checks that count equally. Height isn't one. ----
+  /** EPF is optional, so savings only count with a balance and a target (ages 18 to 60). */
+  countsSavings = $derived(this.hasEpf && this.epfTarget !== null);
+  payOkay = $derived(payOkay(this.salary, this.ageOutOf100, minimumWage.monthly, poverty.line));
+  checks: { key: CheckKey; okay: boolean }[] = $derived([
+    { key: 'pay' as const, okay: this.payOkay },
+    ...(this.countsSavings ? [{ key: 'savings' as const, okay: this.epf >= (this.epfTarget ?? 0) }] : []),
+    { key: 'health' as const, okay: this.bmiCat === 'normal' },
+  ]);
+  hasVerdict = $derived(this.hasSalary && this.hasAge && this.bmiValue > 0);
+  verdict = $derived(verdictLevel(this.checks.map((c) => c.okay)));
+  /** Under 40 with pay not yet okay: pay usually still rises from here. */
+  verdictRising = $derived(this.age < 40 && !this.payOkay);
 
   init() {
     this.lang = storedLang() ?? browserLang();
@@ -205,4 +211,4 @@ class AppState {
 }
 
 export const app = new AppState();
-export { basicSavings, body, groups, health, hies, minimumWage, wages };
+export { basicSavings, body, groups, health, hies, minimumWage, poverty, wages };
