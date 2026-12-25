@@ -27,7 +27,7 @@ Every field is required except EPF, because some people have none (government pe
 | Monthly Salary | RM100 to RM1,000,000 | Gross, before EPF and tax. Sen are ignored |
 | EPF Akaun Persaraan | Empty, or RM0 to RM20,000,000 | Optional. Account 1 balance, not total savings |
 
-The ranges are `LIMITS` in `src/lib/calc.ts`. They are wide on purpose, to catch typing slips rather than unusual people. A message appears under a field when the user leaves it with a missing or out-of-range value, and goes as soon as it's fixed. While a field is wrong, the results that need it ask for it instead of guessing, **Done** goes to the first field to fix, and **Share** offers only the link.
+The ranges are `LIMITS` in `src/lib/form.ts`. They are wide on purpose, to catch typing slips rather than unusual people. A message appears under a field when the user leaves it with a missing or out-of-range value, and goes as soon as it's fixed. While a field is wrong, the results that need it ask for it instead of guessing, **Done** goes to the first field to fix, and **Share** offers only the link.
 
 The page opens with a sample person (age 30, male, 167 cm, 62 kg, RM3,500) so there is something to see.
 
@@ -120,17 +120,18 @@ The hosting service still sees normal page loads (IP address, browser), so the w
 
 ## Stack
 
-Vite, Svelte 5 and TypeScript. Plain CSS. The font, Plus Jakarta Sans, is bundled with the app (`@fontsource-variable/plus-jakarta-sans`) and used for everything at normal width: no stretched type. Vitest for the calculations.
+Vite, Svelte 5 and TypeScript. Plain CSS. The font, Plus Jakarta Sans, is bundled with the app (`@fontsource-variable/plus-jakarta-sans`) and used for everything at normal width: no stretched type. Vitest for the calculations and the data.
 
 ## Commands
 
 ```bash
 npm install
 npm run dev      # local server at http://localhost:5173
-npm test         # calculation tests
+npm test         # tests for the calculations and the data files
 npm run check    # type checks
 npm run build    # static site in dist/
-npm run data     # refresh src/data/hies.json and wages.json from OpenDOSM
+npm run data:status   # which figures are due for an update, and how
+npm run data:update   # download the latest pay figures from OpenDOSM
 ```
 
 `dist/` can be hosted on any static host. `vite.config.ts` sets `base: './'`, so the build works in a subfolder as well as at the root of a domain.
@@ -169,34 +170,43 @@ Files Cloudflare reads:
 
 ## Data
 
-The data is bundled into the app at build time. The browser never calls any of the sources.
+The figures are bundled into the app at build time. The browser never calls any of the sources.
 
-| File | Source | How it's updated |
+### Updating the figures
+
+1. **See what's due:** `npm run data:status` lists every file with its year, when it was last checked and when to look next. For anything due it prints the steps. It also asks OpenDOSM whether a newer survey is out.
+2. **Update the file:** `npm run data:update` downloads the pay figures. Every other file is edited by hand, following the `steps` written inside it.
+3. **Check it:** `npm test` catches slips such as a missing age, swapped columns or BMI bands that don't add up. The same tests run before every deploy.
+
+Only the file in `src/data/` changes. The year, source name, link, ages and figures on the page, in the popups and on the share image all come from it.
+
+| File | What it holds | Updated |
 |---|---|---|
-| `src/data/wages.json` | Salaries & Wages Survey via [OpenDOSM](https://open.dosm.gov.my/data-catalogue/wages_age), which covers **full-time paid employees who are Malaysian citizens** (not the self-employed, gig or part-time workers, or foreign workers; the page says "Malaysian employees", never "workers"): national median and mean, 10 age groups (15–19 to 60–64), men and women | `npm run data` |
-| `src/data/hies.json` | Household Income Survey via [OpenDOSM](https://open.dosm.gov.my): national median and mean household income | `npm run data` |
-| `src/data/income-groups.json` | B40/M40/T20 cut-offs from the [Household Income Survey Report 2024](https://storage.dosm.gov.my/hies/household_income_2024.pdf) | By hand |
-| `src/data/minimum-wage.json` | Minimum wage RM1,700 (Minimum Wages Order 2024), and RM2,000 from June 2027 as announced in Budget 2027 (not yet gazetted) | By hand, when a new order is gazetted |
-| `src/data/epf-basic-savings.json` | Basic Savings in Akaun Persaraan for each age from 18 to 60, for the current year, from [KWSP's i-Invest page](https://www.kwsp.gov.my/en/member/savings/i-invest) | By hand, every January |
-| `src/data/poverty.json` | [Poverty in Malaysia 2024](https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024), DOSM: average Poverty Line Income for a household | By hand, after each Household Income Survey |
-| `src/data/body.json` | Average height by sex, measured, adults 18–59: [Malaysian Adult Nutrition Survey 2014](https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf), Table 9.2. BMI bands by sex, 2024: [NCD-RisC](https://www.ncdrisc.org/data-downloads.html) | By hand, when either source has a new release |
-| `src/data/health.json` | [National Health and Morbidity Survey 2023](https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf) fact sheet | By hand, after the next survey of all adults (NHMS 2025 covered ages 60 and over only) |
+| `wages.json` | Pay from the Salaries & Wages Survey, via [OpenDOSM](https://open.dosm.gov.my/data-catalogue/wages_age): median and mean overall, by sex and for 10 age groups (15–19 to 60–64). It covers **full-time paid employees who are Malaysian citizens** (not the self-employed, gig or part-time workers, or foreign workers), so the page says "Malaysian employees", never "workers" | Once a year: `npm run data:update` |
+| `epf-basic-savings.json` | KWSP's Basic Savings in Akaun Persaraan for each age from 18 to 60, one table per year | By hand, every January |
+| `minimum-wage.json` | Minimum wage rates with their start dates: RM1,700 now, RM2,000 from June 2027 (announced, not yet gazetted) | By hand, when a rate is announced or gazetted |
+| `income-groups.json` | B40/M40/T20 cut-offs, and the median and mean household income used to test them, from the [Household Income Survey Report 2024](https://storage.dosm.gov.my/hies/household_income_2024.pdf) | By hand, after each Household Income Survey |
+| `poverty.json` | Average Poverty Line Income for a household, from [Poverty in Malaysia 2024](https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024) | By hand, with `income-groups.json` |
+| `height.json` | Average measured height by sex, adults 18–59: [Malaysian Adult Nutrition Survey 2014](https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf), Table 9.2 | By hand, when heights are measured again |
+| `bmi.json` | BMI bands by sex from [NCD-RisC](https://www.ncdrisc.org/data-downloads.html), and the Ministry of Health's BMI limits | By hand, on a new release |
+| `health.json` | Diabetes, high blood pressure and overweight, from the [National Health and Morbidity Survey 2023](https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf) | By hand, after the next survey of all adults (NHMS 2025 covered ages 60 and over only) |
 
-Each file has a `verified` flag. While it is `false`, the sources popup says that figure is still being checked. Set it to `true` once the figures match the published report.
+Every file has the same three parts:
 
-### EPF Basic Savings: yearly update
+- `source`: name in both languages (`{year}` is filled in), year, link, `checkedOn` and `verified`. While `verified` is `false`, the sources popup says that figure is still being checked.
+- `update`: how, when, `nextCheck` and the steps. It's for people only and isn't in the built site.
+- The figures.
 
-KWSP's [Retirement Income Adequacy framework](https://www.kwsp.gov.my/en/w/epf-releases-belanjawanku-2024/2025-and-retirement-income-adequacy-framework) raises the Basic Savings level at age 60 every 1 January:
+`src/data/index.ts` is the only code that reads these files. To add a source: add the JSON file, export it from `index.ts` with an entry in `sources`, add its title to `sourceTitles` in `en.ts` and `ms.ts`, and add a check to `data.test.ts`.
 
-| From | Level at 60 |
-|---|---|
-| 1 January 2026 (in the app now) | RM270,000 |
-| 1 January 2027 | RM300,000 |
-| 1 January 2028 | RM330,000 |
-| 1 January 2029 | RM360,000 |
-| 1 January 2030 | RM390,000 |
+### Figures that switch by date
 
-Each January, copy the new table for all ages from KWSP's i-Invest page into `epf-basic-savings.json`, and update `year`, `effectiveFrom` and `checkedOn`. Don't use the press release's Table 1: it shows the final 2030 levels, not the current ones. kwsp.gov.my blocks scripts (HTTP 403), so this has to be done by hand in a browser.
+Two files can be updated early, and the page changes over by itself on the day, using the visitor's date:
+
+- **EPF:** the page uses the latest year in `years` that has started. If January comes and the new table isn't there, it keeps showing last year's, labelled with that year.
+- **Minimum wage:** the page uses the latest rate with `gazetted: true` whose date has passed. A rate that is only announced is shown as coming, but never takes over until it's marked as gazetted.
+
+KWSP's [Retirement Income Adequacy framework](https://www.kwsp.gov.my/en/w/epf-releases-belanjawanku-2024/2025-and-retirement-income-adequacy-framework) raises the level at age 60 each 1 January: RM270,000 in 2026 (in the app now), RM300,000 in 2027, RM330,000 in 2028, RM360,000 in 2029 and RM390,000 in 2030. The tests check each table against these. Don't use the press release's Table 1: it shows the final 2030 levels.
 
 ### How the ranks are estimated
 
@@ -222,17 +232,24 @@ src/
     FactsCard             Malaysia in numbers
     HeightCard            height against the average for your sex
     BmiCard               BMI, normal weight range and national bands
-    Popup                 popup with a title and points (sheet on phones), used by PrivacyDialog, SourcesDialog and Verdict
+    Modal                 frame every popup shares: title, close button, sheet on phones
+    Popup                 a Modal with a list of points, used by PrivacyDialog, SourcesDialog and Verdict
     PrivacyDialog         privacy popup
     SourcesDialog         data sources popup, one entry per source with a link
     ShareDialog           share popup: picture preview, tick boxes, Share and Save image
     SiteHeader, SiteFooter   header (logo, tagline, EN/BM, Share) and footer
-  lib/calc.ts             percentile maths, verdict levels, EPF lookup, height and BMI (tested)
+  lib/calc.ts             the maths: percentiles, overall result, EPF lookup, height and BMI (tested)
+  lib/form.ts             reading typed text and the accepted ranges (tested)
+  lib/format.ts           ringgit, ratios and dates as text (tested)
   lib/state.svelte.ts     page state and language
   lib/shareImage.ts       draws the 1080×1350 result image on a canvas
   lib/i18n/en.ts, ms.ts   all page text
-  data/                   bundled DOSM, KWSP, minimum wage and health figures
-scripts/fetch-dosm.mjs    refreshes src/data/hies.json and wages.json
+  data/*.json             the figures, each with its source and how to update it
+  data/index.ts           the only code that reads them; everything else imports from here
+  data/current.ts         picks the EPF table and minimum wage for today (tested)
+  data/data.test.ts       checks the figures before every deploy
+scripts/data-status.ts    lists what is due for an update
+scripts/data-update.ts    downloads the pay figures
 ```
 
 On a wide screen the form sits on the left and stays in view while the results scroll. The cards are in two columns, with "Malaysia in numbers" across the full width. Below 1100px the cards stack in one column, and below 760px the form goes above the results.

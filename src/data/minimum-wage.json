@@ -1,15 +1,42 @@
 {
-  "source": "Minimum Wages Order 2024, P.U.(A) 376/2024",
-  "sourceUrl": "https://www.skrine.com/insights/alerts/december-2024/minimum-wages-order-2024-gazetted",
-  "monthly": 1700,
-  "effectiveFrom": "2025-02-01",
-  "verified": true,
-  "checkedOn": "2026-12-21",
-  "note": "Entered by hand. RM1,700 from 1 Feb 2025 (1 Aug 2025 for employers with fewer than five workers).",
-  "next": {
-    "monthly": 2000,
-    "from": "2027-06",
-    "status": "Announced in Budget 2027 on 9 Oct 2026; not yet gazetted. Firms with annual sales under RM50 million exempt for now.",
-    "sourceUrl": "https://www.nst.com.my/amp/news/nation/2026/10/1551498/2027-budget-minimum-wage-raised-rm2000-june"
-  }
+  "source": { "tag": "", "checkedOn": "2026-12-21", "verified": true },
+  "update": {
+    "how": "by hand",
+    "when": "When a new Minimum Wages Order is gazetted, or a Budget announces a rate.",
+    "nextCheck": "2027-05-01",
+    "steps": [
+      "The page uses the latest gazetted rate whose \"from\" date has passed, and shows the next one as coming. Dates switch by themselves.",
+      "New rate announced: add it to \"rates\" with gazetted false and announcedIn. It is shown as coming, but never becomes the current rate.",
+      "Rate gazetted: set gazetted true, and fill in order, url and link from the P.U.(A) order.",
+      "Set checkedOn, move nextCheck, then run: npm test"
+    ]
+  },
+  "rates": [
+    {
+      "monthly": 1700,
+      "from": "2025-02-01",
+      "gazetted": true,
+      "order": {
+        "en": "Minimum Wages Order 2024",
+        "ms": "Perintah Gaji Minimum 2024"
+      },
+      "url": "https://www.skrine.com/insights/alerts/december-2024/minimum-wages-order-2024-gazetted",
+      "link": "P.U.(A) 376/2024"
+    },
+    {
+      "monthly": 2000,
+      "from": "2027-06-01",
+      "gazetted": false,
+      "announcedIn": {
+        "en": "Budget 2027",
+        "ms": "Belanjawan 2027"
+      },
+      "exception": {
+        "en": "smaller firms exempt for now",
+        "ms": "firma kecil dikecualikan buat masa ini"
+      },
+      "url": "https://www.nst.com.my/amp/news/nation/2026/10/1551498/2027-budget-minimum-wage-raised-rm2000-june",
+      "link": "nst.com.my"
+    }
+  ]
 }

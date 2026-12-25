@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
-    "data": "node scripts/fetch-dosm.mjs",
+    "data:status": "node scripts/data-status.ts",
+    "data:update": "node scripts/data-update.ts",
     "test": "vitest run"
   },
   "devDependencies": {

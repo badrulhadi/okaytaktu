@@ -1,4 +1,19 @@
-import type { BmiCategory, IncomeGroup, Sex, VerdictLevel } from '../calc';
+import type { SourceId } from '../../data';
+import type { BmiCategory, BmiCutoffs, IncomeGroup, Sex, VerdictLevel } from '../calc';
+
+/** The figures the "How is this worked out?" popup quotes. */
+export interface VerdictRules {
+  /** Pay is okay when it out-earns this many in 100 people the same age... */
+  rank: number;
+  /** ...or reaches this poverty line, but never below this minimum wage. */
+  line: string;
+  min: string;
+  /** Adds the note for people under 40 whose pay isn't okay yet. */
+  rising: boolean;
+  /** Oldest age with a Basic Savings target. */
+  epfUntil: number;
+  bmi: BmiCutoffs;
+}
 
 export const en = {
   htmlLang: 'en',
@@ -39,7 +54,7 @@ export const en = {
   privacy: 'Your numbers stay on your device. How?',
   privacyTitle: 'Your numbers stay with you',
   privacyFooter: 'Privacy',
-  privacyClose: 'Close',
+  close: 'Close',
   privacyPoints: [
     {
       title: 'Worked out on your device.',
@@ -91,19 +106,18 @@ export const en = {
   checkLook: 'worth a look',
   checkAddEpf: 'add your EPF to include',
   verdictHow: 'How is this worked out?',
-  /** `rising` adds the note for people under 40 whose pay isn't okay yet. */
-  verdictPoints: (line: string, min: string, rising: boolean) => [
+  verdictPoints: ({ rank, line, min, rising, epfUntil, bmi }: VerdictRules) => [
     {
       title: 'Pay.',
       body:
-        `Okay if you out-earn at least 40 in 100 people your age, or earn ${line} or more, the average household poverty line. Never okay below the ${min} minimum wage.` +
+        `Okay if you out-earn at least ${rank} in 100 people your age, or earn ${line} or more, the average household poverty line. Never okay below the ${min} minimum wage.` +
         (rising ? ' Pay usually keeps rising until your early 40s.' : ''),
     },
     {
       title: 'Savings.',
-      body: 'Okay if your EPF Akaun Persaraan has reached KWSP’s Basic Savings for your age. Not counted if you leave it empty or are over 60.',
+      body: `Okay if your EPF Akaun Persaraan has reached KWSP’s Basic Savings for your age. Not counted if you leave it empty or are over ${epfUntil}.`,
     },
-    { title: 'Health.', body: 'Okay if your BMI is in the Ministry of Health’s normal range, from 18.5 to below 23.' },
+    { title: 'Health.', body: `Okay if your BMI is in the Ministry of Health’s normal range, from ${bmi.normal} to below ${bmi.over}.` },
   ],
   verdictNote: 'A quick guide, not a full picture of your wellbeing.',
   verdictEmpty: 'Enter your salary to see where you stand.',
@@ -149,7 +163,9 @@ export const en = {
   factGapNote: (women: string, men: string) => `Half of women employees earn less than ${women}; for men it’s ${men}.`,
   factMinWage: 'Minimum wage',
   factMinWageNote: 'The lowest monthly pay an employer can legally give.',
-  factMinWageNext: (amount: string, when: string) => `Rising to ${amount} from ${when} (Budget 2027; smaller firms exempt for now).`,
+  /** `remark` says where it was announced and any exception; may be empty. */
+  factMinWageNext: (amount: string, when: string, remark: string) =>
+    `Rising to ${amount} from ${when}${remark ? ` (${remark})` : ''}.`,
 
   epf: 'EPF Akaun Persaraan (optional)',
   epfHelp: 'Your balance in the KWSP app, not your total savings. Leave it empty if you have no EPF.',
@@ -161,8 +177,8 @@ export const en = {
   epfYours: 'Your balance',
   epfTargetFor: (age: number) => `Target at age ${age}`,
   epfNeedBalance: 'Enter your Akaun Persaraan balance to see if you’re above or below it.',
-  epfNeedAge: 'Enter your age (18 to 60) to see your Basic Savings target.',
-  epfOutOfRange: 'KWSP sets Basic Savings targets for ages 18 to 60 only.',
+  epfNeedAge: (from: number, to: number) => `Enter your age (${from} to ${to}) to see your Basic Savings target.`,
+  epfOutOfRange: (from: number, to: number) => `KWSP sets Basic Savings targets for ages ${from} to ${to} only.`,
 
   sex: 'Sex',
   sexes: { male: 'Male', female: 'Female' } as Record<Sex, string>,
@@ -175,8 +191,8 @@ export const en = {
   heightBig: (n: number) => `${n} in 100`,
   heightWho: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} are shorter than you`,
   heightAvg: 'Average',
-  heightLine: (sex: Sex, avg: string) =>
-    `Malaysian ${sex === 'male' ? 'men' : 'women'} aged 18 to 59 averaged ${avg} cm when last measured nationally.`,
+  heightLine: (sex: Sex, avg: string, from: number, to: number) =>
+    `Malaysian ${sex === 'male' ? 'men' : 'women'} aged ${from} to ${to} averaged ${avg} cm when last measured nationally.`,
   heightStripLabel: (cm: number, avg: string) => `Your height, ${cm} cm, against the average of ${avg} cm`,
 
   bmiKicker: 'Your BMI',
@@ -191,30 +207,33 @@ export const en = {
   bmiBandsTitle: (sex: Sex) => `Malaysian ${sex === 'male' ? 'men' : 'women'} by BMI`,
   bmiBandLabel: (from: number, to: number | null) =>
     from === 0 ? `Under ${to}` : to === null ? `${from} and over` : `${from} to ${to}`,
-  bmiNote:
-    'Uses the Ministry of Health cut-offs (18.5, 23 and 27.5). BMI is a rough screen, not a diagnosis: it doesn’t account for muscle, and doesn’t apply in pregnancy.',
+  bmiNote: (c: BmiCutoffs) =>
+    `Uses the Ministry of Health cut-offs (${c.normal}, ${c.over} and ${c.obese}). BMI is a rough screen, not a diagnosis: it doesn’t account for muscle, and doesn’t apply in pregnancy.`,
 
   factDiabetes: 'Diabetes',
-  factDiabetesNote: 'of adults have it. About 2 in 5 of them don’t know.',
   factPressure: 'High blood pressure',
-  factPressureNote: 'of adults have it. About 2 in 5 of them don’t know.',
+  /** For both of the above. */
+  factUnaware: (n: number) => `of adults have it. About ${n} in 5 of them don’t know.`,
   factWeight: 'Overweight or obese',
-  factWeightNote: (before: string) => `of adults have a BMI of 25 or more, up from ${before} in 2011.`,
+  factWeightNote: (before: string, year: number) => `of adults have a BMI of 25 or more, up from ${before} in ${year}.`,
 
   sourcesTitle: 'Data sources',
   sourcesShort: 'DOSM, KWSP, the Ministry of Health and NCD-RisC. Ranks are estimates.',
   sourcesAll: 'See all sources',
   sourcesNote: 'Ranks are estimates based on each survey’s published figures: a guide, not an official rank.',
-  sourceList: {
-    pay: (year: number) => ({ title: 'Pay.', body: `Salaries & Wages Survey ${year}, Department of Statistics Malaysia (DOSM). Full-time employees who are Malaysian citizens.` }),
-    groups: (year: number) => ({ title: 'B40, M40 and T20.', body: `Household Income Survey ${year}, DOSM.` }),
-    poverty: (year: number) => ({ title: 'Poverty line.', body: `Average Poverty Line Income ${year}, DOSM.` }),
-    minWage: { title: 'Minimum wage.', body: 'Minimum Wages Order 2024. The June 2027 rise was announced in Budget 2027.' },
-    epf: (year: number) => ({ title: 'EPF.', body: `Basic Savings ${year}, Employees Provident Fund (KWSP).` }),
-    height: (year: number) => ({ title: 'Height.', body: `Malaysian Adult Nutrition Survey ${year}, Ministry of Health. It gives averages only, so ranks assume a typical spread (7 cm for men, 6 cm for women).` }),
-    bmi: (year: number) => ({ title: 'BMI.', body: `Estimates for Malaysia ${year}, NCD Risk Factor Collaboration (NCD-RisC).` }),
-    health: (year: number) => ({ title: 'Health figures.', body: `National Health and Morbidity Survey ${year}, Ministry of Health.` }),
-  },
+  sourceTitles: {
+    wages: 'Pay.',
+    incomeGroups: 'B40, M40 and T20.',
+    poverty: 'Poverty line.',
+    minimumWage: 'Minimum wage.',
+    epf: 'EPF.',
+    height: 'Height.',
+    bmi: 'BMI.',
+    health: 'Health figures.',
+  } as Record<SourceId, string>,
+  sourceWageRise: (when: string, where: string) => `The ${when} rise was announced in ${where}.`,
+  sourceHeightSpread: (men: number, women: number) =>
+    `It gives averages only, so ranks assume a typical spread (${men} cm for men, ${women} cm for women).`,
   provisional: 'Still being checked against the full report.',
   adviceTitle: 'Not financial or medical advice',
   adviceBody: 'Just perspective. Comparison steals joy; data is the antidote.',

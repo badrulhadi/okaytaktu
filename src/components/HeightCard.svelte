@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { app, body } from '../lib/state.svelte';
+  import { height } from '../data';
+  import { app } from '../lib/state.svelte';
 
   // The track runs from three spreads below the average to three above.
   const pos = $derived.by(() => {
@@ -11,7 +12,7 @@
 <article class="card">
   <div class="card-head">
     <h2 class="kicker">{app.t.heightKicker}</h2>
-    <span class="note">NHMS {body.height.year}</span>
+    <span class="note">{height.tag}</span>
   </div>
 
   {#if app.heightStats}
@@ -26,7 +27,7 @@
       </div>
       <span class="avg-label">{app.t.heightAvg} {avg} cm</span>
     </div>
-    <p class="line">{app.t.heightLine(app.sex, avg)}</p>
+    <p class="line">{app.t.heightLine(app.sex, avg, height.ages.from, height.ages.to)}</p>
   {:else}
     <p class="who">{app.t.heightNeed}</p>
   {/if}

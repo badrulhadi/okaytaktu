@@ -1,5 +1,6 @@
-import type { BmiCategory, IncomeGroup, Sex, VerdictLevel } from '../calc';
-import type { Messages } from './en';
+import type { BmiCategory, BmiCutoffs, IncomeGroup, Sex, VerdictLevel } from '../calc';
+import type { SourceId } from '../../data';
+import type { Messages, VerdictRules } from './en';
 
 export const ms: Messages = {
   htmlLang: 'ms',
@@ -39,7 +40,7 @@ export const ms: Messages = {
   privacy: 'Angka anda kekal dalam peranti anda. Bagaimana?',
   privacyTitle: 'Angka anda kekal bersama anda',
   privacyFooter: 'Privasi',
-  privacyClose: 'Tutup',
+  close: 'Tutup',
   privacyPoints: [
     {
       title: 'Dikira dalam peranti anda.',
@@ -91,18 +92,18 @@ export const ms: Messages = {
   checkLook: 'elok disemak',
   checkAddEpf: 'isi baki KWSP untuk dikira',
   verdictHow: 'Bagaimana ini dikira?',
-  verdictPoints: (line: string, min: string, rising: boolean) => [
+  verdictPoints: ({ rank, line, min, rising, epfUntil, bmi }: VerdictRules) => [
     {
       title: 'Gaji.',
       body:
-        `Okay jika gaji anda melebihi sekurang-kurangnya 40 daripada 100 orang seumur anda, atau mencapai ${line}, iaitu purata garis kemiskinan isi rumah. Tidak dikira okay jika di bawah gaji minimum ${min}.` +
+        `Okay jika gaji anda melebihi sekurang-kurangnya ${rank} daripada 100 orang seumur anda, atau mencapai ${line}, iaitu purata garis kemiskinan isi rumah. Tidak dikira okay jika di bawah gaji minimum ${min}.` +
         (rising ? ' Gaji biasanya terus naik sehingga awal umur 40-an.' : ''),
     },
     {
       title: 'Simpanan.',
-      body: 'Okay jika Akaun Persaraan KWSP anda mencapai Simpanan Asas bagi umur anda. Tidak dikira jika dibiarkan kosong atau anda berumur lebih 60 tahun.',
+      body: `Okay jika Akaun Persaraan KWSP anda mencapai Simpanan Asas bagi umur anda. Tidak dikira jika dibiarkan kosong atau anda berumur lebih ${epfUntil} tahun.`,
     },
-    { title: 'Kesihatan.', body: 'Okay jika BMI anda dalam julat normal Kementerian Kesihatan, dari 18.5 hingga bawah 23.' },
+    { title: 'Kesihatan.', body: `Okay jika BMI anda dalam julat normal Kementerian Kesihatan, dari ${bmi.normal} hingga bawah ${bmi.over}.` },
   ],
   verdictNote: 'Panduan ringkas, bukan gambaran penuh kesejahteraan anda.',
   verdictEmpty: 'Masukkan gaji anda untuk melihat kedudukan anda.',
@@ -148,7 +149,8 @@ export const ms: Messages = {
   factGapNote: (women: string, men: string) => `Separuh pekerja wanita bergaji kurang daripada ${women}; bagi lelaki ${men}.`,
   factMinWage: 'Gaji minimum',
   factMinWageNote: 'Gaji bulanan paling rendah yang boleh dibayar majikan mengikut undang-undang.',
-  factMinWageNext: (amount: string, when: string) => `Naik kepada ${amount} mulai ${when} (Belanjawan 2027; firma kecil dikecualikan buat masa ini).`,
+  factMinWageNext: (amount: string, when: string, remark: string) =>
+    `Naik kepada ${amount} mulai ${when}${remark ? ` (${remark})` : ''}.`,
 
   epf: 'KWSP Akaun Persaraan (pilihan)',
   epfHelp: 'Baki dalam aplikasi KWSP, bukan jumlah simpanan keseluruhan. Biarkan kosong jika tiada KWSP.',
@@ -160,8 +162,8 @@ export const ms: Messages = {
   epfYours: 'Baki anda',
   epfTargetFor: (age: number) => `Sasaran umur ${age}`,
   epfNeedBalance: 'Masukkan baki Akaun Persaraan untuk melihat sama ada anda melebihi atau di bawah sasaran.',
-  epfNeedAge: 'Masukkan umur anda (18 hingga 60) untuk melihat sasaran Simpanan Asas.',
-  epfOutOfRange: 'KWSP menetapkan sasaran Simpanan Asas bagi umur 18 hingga 60 sahaja.',
+  epfNeedAge: (from: number, to: number) => `Masukkan umur anda (${from} hingga ${to}) untuk melihat sasaran Simpanan Asas.`,
+  epfOutOfRange: (from: number, to: number) => `KWSP menetapkan sasaran Simpanan Asas bagi umur ${from} hingga ${to} sahaja.`,
 
   sex: 'Jantina',
   sexes: { male: 'Lelaki', female: 'Wanita' } as Record<Sex, string>,
@@ -174,8 +176,8 @@ export const ms: Messages = {
   heightBig: (n: number) => `${n} daripada 100`,
   heightWho: (sex: Sex) => `${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia lebih rendah daripada anda`,
   heightAvg: 'Purata',
-  heightLine: (sex: Sex, avg: string) =>
-    `Purata tinggi ${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia berumur 18 hingga 59 ialah ${avg} cm, menurut ukuran terakhir di peringkat kebangsaan.`,
+  heightLine: (sex: Sex, avg: string, from: number, to: number) =>
+    `Purata tinggi ${sex === 'male' ? 'lelaki' : 'wanita'} Malaysia berumur ${from} hingga ${to} ialah ${avg} cm, menurut ukuran terakhir di peringkat kebangsaan.`,
   heightStripLabel: (cm: number, avg: string) => `Tinggi anda, ${cm} cm, berbanding purata ${avg} cm`,
 
   bmiKicker: 'BMI anda',
@@ -190,30 +192,32 @@ export const ms: Messages = {
   bmiBandsTitle: (sex: Sex) => `${sex === 'male' ? 'Lelaki' : 'Wanita'} Malaysia mengikut BMI`,
   bmiBandLabel: (from: number, to: number | null) =>
     from === 0 ? `Bawah ${to}` : to === null ? `${from} ke atas` : `${from} hingga ${to}`,
-  bmiNote:
-    'Menggunakan had Kementerian Kesihatan (18.5, 23 dan 27.5). BMI ialah saringan kasar, bukan diagnosis: ia tidak mengambil kira otot, dan tidak sesuai semasa hamil.',
+  bmiNote: (c: BmiCutoffs) =>
+    `Menggunakan had Kementerian Kesihatan (${c.normal}, ${c.over} dan ${c.obese}). BMI ialah saringan kasar, bukan diagnosis: ia tidak mengambil kira otot, dan tidak sesuai semasa hamil.`,
 
   factDiabetes: 'Diabetes',
-  factDiabetesNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
   factPressure: 'Tekanan darah tinggi',
-  factPressureNote: 'orang dewasa menghidapinya. Kira-kira 2 daripada 5 tidak menyedarinya.',
+  factUnaware: (n: number) => `orang dewasa menghidapinya. Kira-kira ${n} daripada 5 tidak menyedarinya.`,
   factWeight: 'Berlebihan berat badan atau obes',
-  factWeightNote: (before: string) => `orang dewasa mempunyai BMI 25 atau lebih, naik daripada ${before} pada 2011.`,
+  factWeightNote: (before: string, year: number) => `orang dewasa mempunyai BMI 25 atau lebih, naik daripada ${before} pada ${year}.`,
 
   sourcesTitle: 'Sumber data',
   sourcesShort: 'DOSM, KWSP, Kementerian Kesihatan dan NCD-RisC. Kedudukan ialah anggaran.',
   sourcesAll: 'Lihat semua sumber',
   sourcesNote: 'Kedudukan ialah anggaran berdasarkan angka yang diterbitkan setiap survei: panduan, bukan kedudukan rasmi.',
-  sourceList: {
-    pay: (year: number) => ({ title: 'Gaji.', body: `Survei Gaji & Upah ${year}, Jabatan Perangkaan Malaysia (DOSM). Pekerja sepenuh masa warganegara Malaysia.` }),
-    groups: (year: number) => ({ title: 'B40, M40 dan T20.', body: `Survei Pendapatan Isi Rumah ${year}, DOSM.` }),
-    poverty: (year: number) => ({ title: 'Garis kemiskinan.', body: `Purata Pendapatan Garis Kemiskinan (PGK) ${year}, DOSM.` }),
-    minWage: { title: 'Gaji minimum.', body: 'Perintah Gaji Minimum 2024. Kenaikan Jun 2027 diumumkan dalam Belanjawan 2027.' },
-    epf: (year: number) => ({ title: 'KWSP.', body: `Simpanan Asas ${year}, Kumpulan Wang Simpanan Pekerja (KWSP).` }),
-    height: (year: number) => ({ title: 'Tinggi.', body: `Tinjauan Pemakanan Dewasa Malaysia ${year}, Kementerian Kesihatan. Ia memberi purata sahaja, jadi kedudukan mengandaikan serakan biasa (7 cm bagi lelaki, 6 cm bagi wanita).` }),
-    bmi: (year: number) => ({ title: 'BMI.', body: `Anggaran bagi Malaysia ${year}, NCD Risk Factor Collaboration (NCD-RisC).` }),
-    health: (year: number) => ({ title: 'Angka kesihatan.', body: `Tinjauan Kebangsaan Kesihatan dan Morbiditi ${year}, Kementerian Kesihatan.` }),
-  },
+  sourceTitles: {
+    wages: 'Gaji.',
+    incomeGroups: 'B40, M40 dan T20.',
+    poverty: 'Garis kemiskinan.',
+    minimumWage: 'Gaji minimum.',
+    epf: 'KWSP.',
+    height: 'Tinggi.',
+    bmi: 'BMI.',
+    health: 'Angka kesihatan.',
+  } as Record<SourceId, string>,
+  sourceWageRise: (when: string, where: string) => `Kenaikan ${when} diumumkan dalam ${where}.`,
+  sourceHeightSpread: (men: number, women: number) =>
+    `Ia memberi purata sahaja, jadi kedudukan mengandaikan serakan biasa (${men} cm bagi lelaki, ${women} cm bagi wanita).`,
   provisional: 'Masih disemak dengan laporan penuh.',
   adviceTitle: 'Bukan nasihat kewangan atau perubatan',
   adviceBody: 'Sekadar perspektif. Membandingkan diri boleh buat resah; data ialah penawarnya.',

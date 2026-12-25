@@ -1,186 +1,71 @@
 {
-  "source": "Employees Provident Fund (KWSP), Basic Savings in Akaun Persaraan",
-  "sourceUrl": "https://www.kwsp.gov.my/en/member/savings/i-invest",
-  "year": 2026,
-  "effectiveFrom": "2026-01-01",
-  "verified": true,
-  "checkedOn": "2026-12-18",
-  "note": "Entered by hand from the KWSP page (the site blocks automated downloads). The level at 60 rises by RM30,000 every 1 January until RM390,000 in 2030, so update this table each January.",
-  "account": "Akaun Persaraan",
-  "goalAt60": 390000,
-  "goalYear": 2030,
-  "byAge": [
-    {
-      "age": 18,
-      "amount": 900
+  "source": {
+    "name": {
+      "en": "Basic Savings {year}, Employees Provident Fund (KWSP)",
+      "ms": "Simpanan Asas {year}, Kumpulan Wang Simpanan Pekerja (KWSP)"
     },
-    {
-      "age": 19,
-      "amount": 1100
-    },
-    {
-      "age": 20,
-      "amount": 1500
-    },
-    {
-      "age": 21,
-      "amount": 1900
-    },
-    {
-      "age": 22,
-      "amount": 4000
-    },
-    {
-      "age": 23,
-      "amount": 6200
-    },
-    {
-      "age": 24,
-      "amount": 8500
-    },
-    {
-      "age": 25,
-      "amount": 11000
-    },
-    {
-      "age": 26,
-      "amount": 13700
-    },
-    {
-      "age": 27,
-      "amount": 16600
-    },
-    {
-      "age": 28,
-      "amount": 19600
-    },
-    {
-      "age": 29,
-      "amount": 22900
-    },
-    {
-      "age": 30,
-      "amount": 26300
-    },
-    {
-      "age": 31,
-      "amount": 30000
-    },
-    {
-      "age": 32,
-      "amount": 33900
-    },
-    {
-      "age": 33,
-      "amount": 38100
-    },
-    {
-      "age": 34,
-      "amount": 42400
-    },
-    {
-      "age": 35,
-      "amount": 47000
-    },
-    {
-      "age": 36,
-      "amount": 51900
-    },
-    {
-      "age": 37,
-      "amount": 57000
-    },
-    {
-      "age": 38,
-      "amount": 62400
-    },
-    {
-      "age": 39,
-      "amount": 68100
-    },
-    {
-      "age": 40,
-      "amount": 74000
-    },
-    {
-      "age": 41,
-      "amount": 80200
-    },
-    {
-      "age": 42,
-      "amount": 86700
-    },
-    {
-      "age": 43,
-      "amount": 93600
-    },
-    {
-      "age": 44,
-      "amount": 100000
-    },
-    {
-      "age": 45,
-      "amount": 108000
-    },
-    {
-      "age": 46,
-      "amount": 115000
-    },
-    {
-      "age": 47,
-      "amount": 124000
-    },
-    {
-      "age": 48,
-      "amount": 132000
-    },
-    {
-      "age": 49,
-      "amount": 141000
-    },
-    {
-      "age": 50,
-      "amount": 150000
-    },
-    {
-      "age": 51,
-      "amount": 160000
-    },
-    {
-      "age": 52,
-      "amount": 170000
-    },
-    {
-      "age": 53,
-      "amount": 181000
-    },
-    {
-      "age": 54,
-      "amount": 192000
-    },
-    {
-      "age": 55,
-      "amount": 203000
-    },
-    {
-      "age": 56,
-      "amount": 216000
-    },
-    {
-      "age": 57,
-      "amount": 228000
-    },
-    {
-      "age": 58,
-      "amount": 241000
-    },
-    {
-      "age": 59,
-      "amount": 255000
-    },
-    {
-      "age": 60,
-      "amount": 270000
+    "tag": "KWSP",
+    "url": "https://www.kwsp.gov.my/en/member/savings/i-invest",
+    "link": "kwsp.gov.my",
+    "checkedOn": "2026-12-18",
+    "verified": true
+  },
+  "update": {
+    "how": "by hand",
+    "when": "Every 1 January until 2030. The level at age 60 rises by RM30,000 a year to RM390,000 in 2030.",
+    "nextCheck": "2027-01-01",
+    "steps": [
+      "Open the source url in a browser (kwsp.gov.my blocks scripts).",
+      "Under \"years\", add the new year with the amount for every age from 18 to 60. Keep the old year: the page switches on 1 January by itself, so you can add it early.",
+      "Do not use Table 1 of the Retirement Income Adequacy press release: it shows the final 2030 levels.",
+      "Set checkedOn, move nextCheck to the next 1 January, then run: npm test"
+    ]
+  },
+  "years": {
+    "2026": {
+      "18": 900,
+      "19": 1100,
+      "20": 1500,
+      "21": 1900,
+      "22": 4000,
+      "23": 6200,
+      "24": 8500,
+      "25": 11000,
+      "26": 13700,
+      "27": 16600,
+      "28": 19600,
+      "29": 22900,
+      "30": 26300,
+      "31": 30000,
+      "32": 33900,
+      "33": 38100,
+      "34": 42400,
+      "35": 47000,
+      "36": 51900,
+      "37": 57000,
+      "38": 62400,
+      "39": 68100,
+      "40": 74000,
+      "41": 80200,
+      "42": 86700,
+      "43": 93600,
+      "44": 100000,
+      "45": 108000,
+      "46": 115000,
+      "47": 124000,
+      "48": 132000,
+      "49": 141000,
+      "50": 150000,
+      "51": 160000,
+      "52": 170000,
+      "53": 181000,
+      "54": 192000,
+      "55": 203000,
+      "56": 216000,
+      "57": 228000,
+      "58": 241000,
+      "59": 255000,
+      "60": 270000
     }
-  ]
+  }
 }

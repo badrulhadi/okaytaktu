@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { formatRinggit, ratio } from '../lib/calc';
-  import { app, wages } from '../lib/state.svelte';
+  import { wages } from '../data';
+  import { formatRinggit, ratio } from '../lib/format';
+  import { app } from '../lib/state.svelte';
 
   // 100 workers ranked by pay: 5 rows of 20, lowest earners in the bottom row,
   // highest in the top row. Dot i is the worker with i people earning less.
@@ -10,7 +11,7 @@
 <article class="card dark">
   <div class="card-head">
     <h2 class="kicker">{app.t.salaryKicker}</h2>
-    <span class="note">DOSM {wages.year}</span>
+    <span class="note">{wages.tag}</span>
   </div>
   {#if app.hasSalary}
     <p class="big">{app.t.top(app.salaryTop)}</p>

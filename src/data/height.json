@@ -1,0 +1,27 @@
+{
+  "source": {
+    "name": {
+      "en": "Malaysian Adult Nutrition Survey {year}, Ministry of Health",
+      "ms": "Tinjauan Pemakanan Dewasa Malaysia {year}, Kementerian Kesihatan"
+    },
+    "tag": "NHMS",
+    "year": 2014,
+    "url": "https://iku.nih.gov.my/images/IKU/Document/REPORT/NHMS2014-MANS-VOLUME-2-SurveyFindings.pdf",
+    "link": "iku.nih.gov.my",
+    "checkedOn": "2026-12-23",
+    "verified": true
+  },
+  "update": {
+    "how": "by hand",
+    "when": "When the Ministry of Health measures adult heights again (the 2014 survey is still the latest).",
+    "nextCheck": "2027-12-01",
+    "steps": [
+      "Look for a newer Malaysian Adult Nutrition Survey on iku.nih.gov.my (2014: Volume II, Table 9.2).",
+      "Copy the mean height in cm for men and women, and the ages covered. If it also gives a standard deviation, use it for sd: 7 and 6 are assumptions.",
+      "Set year, url and checkedOn, move nextCheck, then run: npm test"
+    ]
+  },
+  "ages": { "from": 18, "to": 59 },
+  "male": { "mean": 167.0, "sd": 7 },
+  "female": { "mean": 154.5, "sd": 6 }
+}

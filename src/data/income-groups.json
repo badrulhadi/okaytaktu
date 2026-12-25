@@ -1,10 +1,29 @@
 {
-  "source": "DOSM, Household Income Survey Report 2024",
-  "sourceUrl": "https://storage.dosm.gov.my/hies/household_income_2024.pdf",
-  "year": 2024,
-  "verified": true,
-  "checkedOn": "2026-12-25",
-  "note": "Entered by hand. Checked against the report (PDF pages 68, 69 and 224): B40 below RM5,860, M40 RM5,860 to RM12,679, T20 RM12,680 and above.",
+  "source": {
+    "name": {
+      "en": "Household Income Survey {year}, DOSM",
+      "ms": "Survei Pendapatan Isi Rumah {year}, DOSM"
+    },
+    "tag": "DOSM",
+    "year": 2024,
+    "url": "https://storage.dosm.gov.my/hies/household_income_2024.pdf",
+    "link": "storage.dosm.gov.my",
+    "checkedOn": "2026-12-25",
+    "verified": true
+  },
+  "update": {
+    "how": "by hand",
+    "when": "After each Household Income Survey (2022, 2024, ...). npm run data:status says when a newer one is out.",
+    "nextCheck": "2027-10-01",
+    "steps": [
+      "Open the new Household Income Survey Report (PDF) from DOSM.",
+      "Copy the B40 and T20 limits for Malaysia (2024 report: PDF pages 68, 69 and 224) and the median and mean household income.",
+      "Set year, url and checkedOn, move nextCheck, then run: npm test",
+      "Update poverty.json at the same time: it comes from the same survey."
+    ]
+  },
   "b40Below": 5860,
-  "t20From": 12680
+  "t20From": 12680,
+  "householdMedian": 7017,
+  "householdMean": 9155
 }

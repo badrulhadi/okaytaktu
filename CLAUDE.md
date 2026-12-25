@@ -12,7 +12,8 @@ npm test                            # Vitest, runs once
 npx vitest run -t "peak"            # run tests whose name matches
 npm run check                       # svelte-check + tsc for node config
 npm run build                       # static site in dist/
-npm run data                        # refetch DOSM data into src/data/
+npm run data:status                 # which figures are due for an update, and how
+npm run data:update                 # download the latest pay figures into src/data/wages.json
 ```
 
 `.claude/launch.json` has an `okaytak-dev` preview config (port 5173, strict).
@@ -29,26 +30,24 @@ Deployed to Cloudflare Pages (https://okaytaktu.pages.dev), which builds from Gi
 ## Architecture
 
 - **`src/lib/state.svelte.ts`** is the single source of truth: a class-based `$state` singleton `app` holding the raw form text (`salaryText`, `ageText`, `epfText`, `sex`, `heightText`, `weightText`, `lang`), UI flags (`formCollapsed`, `privacyOpen`, `sourcesOpen`, `shareOpen`) and every derived result (`salaryTop`, `ageTop`, `verdict`, `verdictRising`, `epfTarget`, `soleEarnerGroup`, `t` for the active dictionary, ...). Components read from `app` and bind form fields to it directly; there are no props between cards. Add new results here as `$derived`, not inside components.
-- **`src/lib/calc.ts`** is pure maths and is what the tests cover. DOSM only publishes median and mean, so ranks come from a lognormal model: `sigma = sqrt(2 ln(mean/median))`, then a normal CDF (Abramowitz–Stegun). Every "Top x%" / "out-earn n in 100" is an estimate and the page says so.
-- **Overall result** (`Verdict.svelte`): one word from three equal yes/no checks (`app.checks`): pay (`payOkay`: out-earns at least `PAY_OKAY_FROM` in 100 people the same age, or reaches the average household poverty line; never below the minimum wage), savings (EPF at or above Basic Savings; skipped without a balance or over 60) and health (BMI in the normal range). `verdictLevel` in `calc.ts` turns the count into all / half / few. The rules are in a popup (`Popup.svelte`, shared with `PrivacyDialog` and `SourcesDialog`), not in the band. It's a count, never a weighted score, and height isn't a check. The share image shows the word only, because a count makes the BMI check easier to work out (the word can still hint at it).
+- **`src/lib/calc.ts`** is pure maths: no data, text or state (cut-offs and tables are passed in). `form.ts` reads typed text and holds `LIMITS`; `format.ts` turns numbers and dates into text. DOSM only publishes median and mean, so ranks come from a lognormal model: `sigma = sqrt(2 ln(mean/median))`, then a normal CDF (Abramowitz–Stegun). Every "Top x%" / "out-earn n in 100" is an estimate and the page says so.
+- **Overall result** (`Verdict.svelte`): one word from three equal yes/no checks (`app.checks`): pay (`payOkay`: out-earns at least `PAY_OKAY_FROM` in 100 people the same age, or reaches the average household poverty line; never below the minimum wage), savings (EPF at or above Basic Savings; skipped without a balance or over 60) and health (BMI in the normal range). `verdictLevel` in `calc.ts` turns the count into all / half / few. The rules are in a popup, not in the band. It's a count, never a weighted score, and height isn't a check. The share image shows the word only, because a count makes the BMI check easier to work out (the word can still hint at it).
 - **Age card:** shows the middle half (25th–75th percentile, `middleHalf`) of the user's age group from the same lognormal model, and "you earn like a typical X-year-old" via `closestAgeGroup`, which only considers ages up to the pay peak (pay falls after 40–44, so later groups would be misleading).
 - **Salary card:** 100 dots in 5 rows of 20, lowest earners in the bottom row, highest in the top, with "Top 20%"/"Bottom 20%" row labels on the left (they wrap to two lines under 480px so the dots keep their size).
-- **Form rules:** every field is required except EPF. Accepted ranges are `LIMITS` in `calc.ts`; `app.valid` and `app.formValid` apply them. A field that isn't valid gives 0 (`salary`, `age`, `height`, ...), and its cards show a prompt. `IncomeForm` shows a message on leaving a field, never while typing. Share's image needs `formValid`.
+- **Form rules:** every field is required except EPF. Accepted ranges are `LIMITS` in `form.ts`; `app.valid` and `app.formValid` apply them. A field that isn't valid gives 0 (`salary`, `age`, `height`, ...), and its cards show a prompt. `IncomeForm` shows a message on leaving a field, never while typing. Share's image needs `formValid`.
 - **Height and BMI** (`HeightCard`, `BmiCard`) sit in the same grid as pay and savings. BMI is sensitive: off by default on the share image, show the Ministry of Health range (18.5/23/27.5) and the national bands, never a rank, and call a result outside the range "worth a look". The national bands and NHMS figure use the WHO's 25/30, so always state the BMI number.
+- **Popups:** `Modal.svelte` is the frame for all of them (native `<dialog>`, focus, backdrop, sheet on phones). `Popup.svelte` is a Modal with a list of points (`Verdict`, `PrivacyDialog`, `SourcesDialog`); `ShareDialog` uses Modal directly.
 - **Layout** (`App.svelte`): a form panel (`aside#form-panel`, sticky on desktop) beside a results column (`main#results`): overall result band, then a 2-column grid (salary, age, EPF, BMI, height, groups) with the facts card (pay and health figures) full width. Below 1100px the grid is one column; below 760px the form goes on top and can collapse to a summary (`formCollapsed`). Phones (≤760px form, ≤600px cards) use smaller type and padding: form h1 22px, `.big` 28px, verdict word 26px, card padding 16px. There is no pinned result bar; it was removed.
 - **Styling:** colour variables and shared card classes (`.card`, `.kicker`, `.big`, `.who`, `.line`, `.note`) are in `src/app.css`; component styles are scoped. Palette is navy/cream/yellow/orange, with sand, lilac and rust as accents.
 
 ## Data
 
-| File | Source | Updated by |
-|---|---|---|
-| `src/data/hies.json` | Household Income Survey (used only in tests now; median, mean, Gini and poverty rate are fetched but not shown) | `npm run data` |
-| `src/data/wages.json` | Salaries & Wages Survey: national, 10 age groups (15–64), men and women | `npm run data` |
-| `src/data/income-groups.json` | B40/M40/T20 cut-offs | by hand |
-| `src/data/poverty.json` | Average Poverty Line Income 2024 (RM2,705), a household figure: never call a person poor by it | by hand |
-| `src/data/minimum-wage.json` | Current minimum wage and the next announced rate (RM2,000 from June 2027, not yet gazetted) | by hand |
-| `src/data/epf-basic-savings.json` | KWSP Basic Savings by age (18–60), current year, from the i-Invest page (not the RIA press release's Table 1, which is the 2030 end state) | by hand each January (level at 60: RM270k in 2026, +RM30k a year to RM390k in 2030); kwsp.gov.my returns 403 to scripts |
-| `src/data/body.json` | Mean height by sex (Ministry of Health, MANS 2014, Table 9.2; spread of 7/6 cm is assumed) and BMI bands by sex (NCD-RisC 2024) | by hand |
-| `src/data/health.json` | NHMS 2023 fact sheet: diabetes, blood pressure, overweight | by hand |
+Figures live only in `src/data/*.json`, one file per source, and the README's Data section says what each holds. **Never put a figure, survey year, source name or age range from a source in the i18n text or a component**: pass it in from `src/data`.
 
-`scripts/fetch-dosm.mjs` pulls OpenDOSM CSVs from `storage.dosm.gov.my` and throws if the overall row or the age groups are missing. The optional EPF balance (Akaun Persaraan, not total EPF) is compared with Basic Savings for the exact age, and is only on the share image if the user ticks it. Each JSON has a `verified` flag; while `false`, the sources popup (`SourcesDialog`) says that figure is still being checked. B40/M40/T20 are household-income groups, so they're shown only as an explainer ("if your salary were your household's only income"), never as a rank.
+- Every file has `source` (shown on the page), `update` (`how`, `when`, `nextCheck`, `steps`; for people, tree-shaken out of the build) and the figures. When you update a figure, follow its `steps`, and set `checkedOn` and `nextCheck`.
+- **`src/data/index.ts`** is the only code that reads the JSON. It exports typed figures (`wages`, `epf`, `minimumWage`, ...), a `tag` such as "DOSM 2025" for card corners, and `sources` for the sources popup. It imports with `import * as` so unused parts are dropped from the build; keep that.
+- **`src/data/current.ts`** picks by date: the latest EPF year that has started, and the latest *gazetted* minimum wage. An announced rate is shown as coming but never applied.
+- **`src/data/data.test.ts`** checks the real figures; `calc.test.ts` uses made-up ones, so a data update can't break the maths tests. One check fails on purpose if pay stops peaking at 40–44, because "early 40s" in the text and `verdictRising` depend on it.
+- `npm run data:status` shows what's due. `npm run data:update` only refreshes `wages.json`; kwsp.gov.my returns 403 to scripts, so EPF is by hand each January. The scripts are TypeScript run directly by Node.
+
+Things to get right: the EPF balance is Akaun Persaraan, not total EPF, and is only on the share image if the user ticks it. The poverty line is a household figure: never call a person poor by it. B40/M40/T20 are household-income groups, so they're an explainer ("if your salary were your household's only income"), never a rank. The height spread (7/6 cm) is assumed. While a source's `verified` is `false`, the sources popup says it's still being checked.

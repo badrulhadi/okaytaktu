@@ -3,15 +3,12 @@ import {
   ageGroupFor,
   closestAgeGroup,
   basicSavingsFor,
-  formatRinggit,
   incomeGroup,
   lognormalSigma,
   middleHalf,
   normalCdf,
   outOf100,
-  parseRinggit,
   peakAgeGroup,
-  ratio,
   shareBelow,
   topPercent,
   verdictLevel,
@@ -21,16 +18,22 @@ import {
   bmiCategory,
   heightShareBelow,
   normalWeightRange,
-  parseHeight,
-  parseMeasure,
-  inRange,
-  LIMITS,
 } from './calc';
-import body from '../data/body.json';
-import hies from '../data/hies.json';
-import groups from '../data/income-groups.json';
-import salaries from '../data/wages.json';
-import basicSavings from '../data/epf-basic-savings.json';
+
+// Made-up round figures: these test the maths, so updating the real data never
+// breaks them. src/data/data.test.ts checks the real figures.
+const salaries = {
+  median: 3000,
+  mean: 3800,
+  ageGroups: [
+    { label: '15–24', from: 15, to: 24, median: 1800, mean: 2200 },
+    { label: '25–34', from: 25, to: 34, median: 2600, mean: 3200 },
+    { label: '35–44', from: 35, to: 44, median: 3800, mean: 4600 },
+    { label: '45–64', from: 45, to: 64, median: 2900, mean: 4100 },
+  ],
+};
+const groups = { b40Below: 5000, t20From: 12000 };
+const cutoffs = { normal: 18.5, over: 23, obese: 27.5 };
 
 describe('normalCdf', () => {
   it('matches known values', () => {
@@ -50,7 +53,6 @@ describe('lognormalSigma', () => {
 describe('shareBelow', () => {
   it('puts the median at exactly half', () => {
     expect(shareBelow(salaries.median, salaries.median, salaries.mean)).toBeCloseTo(0.5, 7);
-    expect(shareBelow(hies.national.median, hies.national.median, hies.national.mean)).toBeCloseTo(0.5, 7);
   });
 
   it('rises with income', () => {
@@ -62,17 +64,6 @@ describe('shareBelow', () => {
 
   it('is 0 for no income', () => {
     expect(shareBelow(0, salaries.median, salaries.mean)).toBe(0);
-  });
-
-  it('roughly lines up with the B40/M40/T20 cut-offs', () => {
-    // The model is an estimate; it should still place the official cut-offs
-    // near the 40th and 80th percentiles.
-    const b40 = shareBelow(groups.b40Below, hies.national.median, hies.national.mean);
-    const t20 = shareBelow(groups.t20From, hies.national.median, hies.national.mean);
-    expect(b40).toBeGreaterThan(0.35);
-    expect(b40).toBeLessThan(0.45);
-    expect(t20).toBeGreaterThan(0.75);
-    expect(t20).toBeLessThan(0.85);
   });
 });
 
@@ -111,26 +102,7 @@ describe('incomeGroup', () => {
   });
 });
 
-describe('ringgit helpers', () => {
-  it('parses what people type', () => {
-    expect(parseRinggit('RM 3,500')).toBe(3500);
-    expect(parseRinggit('')).toBe(0);
-    expect(parseRinggit('abc')).toBe(0);
-    expect(parseRinggit('3,500.50')).toBe(3500);
-    expect(parseRinggit('3500.')).toBe(3500);
-    expect(parseRinggit('3.500')).toBe(3500);
-  });
-
-  it('formats amounts', () => {
-    expect(formatRinggit(10802)).toBe('RM10,802');
-    expect(ratio(3500, 2940)).toBe('1.2');
-  });
-});
-
 describe('age groups', () => {
-  it('covers every age from 15 to 64 with no gaps', () => {
-    for (let age = 15; age <= 64; age++) expect(ageGroupFor(age, salaries.ageGroups)).not.toBeNull();
-  });
 
   it('has no group outside 15 to 64', () => {
     expect(ageGroupFor(14, salaries.ageGroups)).toBeNull();
@@ -138,42 +110,27 @@ describe('age groups', () => {
   });
 
   it('puts boundary ages in the right group', () => {
-    expect(ageGroupFor(29, salaries.ageGroups)?.label).toBe('25–29');
-    expect(ageGroupFor(30, salaries.ageGroups)?.label).toBe('30–34');
-  });
-
-  it('has a mean above the median in every group, so the spread can be estimated', () => {
-    for (const g of salaries.ageGroups) expect(() => lognormalSigma(g.median, g.mean)).not.toThrow();
+    expect(ageGroupFor(34, salaries.ageGroups)?.label).toBe('25–34');
+    expect(ageGroupFor(35, salaries.ageGroups)?.label).toBe('35–44');
   });
 
   it('finds the peak earning group', () => {
-    const peak = peakAgeGroup(salaries.ageGroups);
-    expect(salaries.ageGroups.every((g) => g.median <= peak.median)).toBe(true);
+    expect(peakAgeGroup(salaries.ageGroups).label).toBe('35–44');
   });
 });
 
-describe('EPF Basic Savings', () => {
-  it('covers every age from 18 to 60, rising each year', () => {
-    const rows = basicSavings.byAge;
-    expect(rows.map((r) => r.age)).toEqual(Array.from({ length: 43 }, (_, i) => 18 + i));
-    for (let i = 1; i < rows.length; i++) expect(rows[i].amount).toBeGreaterThan(rows[i - 1].amount);
-  });
-
-  it('matches the KWSP figures for 2026', () => {
-    expect(basicSavingsFor(30, basicSavings.byAge)).toBe(26300);
-    expect(basicSavingsFor(55, basicSavings.byAge)).toBe(203000);
-    expect(basicSavingsFor(60, basicSavings.byAge)).toBe(270000);
-  });
-
-  it('returns null outside 18 to 60', () => {
-    expect(basicSavingsFor(17, basicSavings.byAge)).toBeNull();
-    expect(basicSavingsFor(61, basicSavings.byAge)).toBeNull();
+describe('basicSavingsFor', () => {
+  it('looks up the exact age, and gives null when the table has none', () => {
+    const byAge = { '30': 26000, '31': 30000 };
+    expect(basicSavingsFor(30, byAge)).toBe(26000);
+    expect(basicSavingsFor(31.9, byAge)).toBe(30000);
+    expect(basicSavingsFor(61, byAge)).toBeNull();
   });
 });
 
 describe('age comparison helpers', () => {
   it('puts a quarter of earners on each side of the middle half', () => {
-    const g = salaries.ageGroups.find((x) => x.label === '30–34')!;
+    const g = salaries.ageGroups[1];
     const { low, high } = middleHalf(g.median, g.mean);
     expect(low).toBeLessThan(g.median);
     expect(high).toBeGreaterThan(g.median);
@@ -183,25 +140,12 @@ describe('age comparison helpers', () => {
 
   it('finds the age group with the nearest median salary', () => {
     const groups = salaries.ageGroups;
-    const near = closestAgeGroup(3800, groups);
-    expect(near).not.toBe('above');
-    expect(near && near !== 'above' ? near.label : '').toBe('40–44');
+    expect(closestAgeGroup(3700, groups)).toBe(groups[2]);
     expect(closestAgeGroup(1000, groups)).toBe(groups[0]);
-    // RM3,500 is near both 35–39 and 50–54; only ages up to the peak count.
-    const mid = closestAgeGroup(3500, groups);
-    expect(mid && mid !== 'above' ? mid.label : '').toBe('35–39');
+    // RM2,900 is exactly the 45–64 median, but only ages up to the peak count.
+    expect(closestAgeGroup(2900, groups)).toBe(groups[1]);
     expect(closestAgeGroup(9000, groups)).toBe('above');
     expect(closestAgeGroup(0, groups)).toBeNull();
-  });
-});
-
-describe('salary by sex', () => {
-  it('has men and women for the same survey year, with mean above median', () => {
-    for (const sex of ['male', 'female'] as const) {
-      const r = salaries.bySex[sex];
-      expect(r.median).toBeGreaterThan(0);
-      expect(() => lognormalSigma(r.median, r.mean)).not.toThrow();
-    }
   });
 });
 
@@ -240,6 +184,17 @@ describe('overall verdict level', () => {
   });
 });
 
+describe('bmiBandIndex', () => {
+  it('starts a band at its lower end and leaves the last one open', () => {
+    const bands = [
+      { from: 0, to: 18.5, share: 0.1 },
+      { from: 18.5, to: 25, share: 0.5 },
+      { from: 25, to: null, share: 0.4 },
+    ];
+    expect([10, 18.4, 18.5, 24.9, 25, 60].map((v) => bmiBandIndex(v, bands))).toEqual([0, 0, 1, 1, 2, 2]);
+  });
+});
+
 describe('height and BMI', () => {
   it('puts the average height at half', () => {
     expect(heightShareBelow(167, 167, 7)).toBeCloseTo(0.5, 6);
@@ -253,56 +208,18 @@ describe('height and BMI', () => {
   });
 
   it('uses the Ministry of Health cut-offs', () => {
-    expect([18.4, 18.5, 22.9, 23, 27.4, 27.5].map(bmiCategory)).toEqual([
+    expect([18.4, 18.5, 22.9, 23, 27.4, 27.5].map((v) => bmiCategory(v, cutoffs))).toEqual([
       'under', 'normal', 'normal', 'over', 'over', 'obese',
     ]);
   });
 
   it('gives a weight range whose ends are normal and whose neighbours are not', () => {
     for (let cm = 100; cm <= 250; cm++) {
-      const { low, high } = normalWeightRange(cm);
-      expect(bmiCategory(bmi(cm, low))).toBe('normal');
-      expect(bmiCategory(bmi(cm, high))).toBe('normal');
-      expect(bmiCategory(bmi(cm, low - 1))).toBe('under');
-      expect(bmiCategory(bmi(cm, high + 1))).toBe('over');
+      const { low, high } = normalWeightRange(cm, cutoffs);
+      expect(bmiCategory(bmi(cm, low), cutoffs)).toBe('normal');
+      expect(bmiCategory(bmi(cm, high), cutoffs)).toBe('normal');
+      expect(bmiCategory(bmi(cm, low - 1), cutoffs)).toBe('under');
+      expect(bmiCategory(bmi(cm, high + 1), cutoffs)).toBe('over');
     }
-  });
-
-  it('has bands that cover every BMI and add up to everyone', () => {
-    for (const sex of ['male', 'female'] as const) {
-      const bands = body.bmi[sex];
-      expect(bands.reduce((t, b) => t + b.share, 0)).toBeCloseTo(1, 2);
-      expect([10, 18.5, 24.9, 25, 34.9, 60].map((v) => bmiBandIndex(v, bands))).toEqual([0, 1, 1, 2, 3, 4]);
-    }
-  });
-
-  it('parses heights and weights', () => {
-    expect(parseHeight('172.5')).toBe(172.5);
-    expect(parseHeight('172 cm')).toBe(172);
-    expect(parseHeight('1.72')).toBe(172);
-    expect(parseHeight('1,72 m')).toBe(172);
-    expect(parseHeight('17')).toBe(17);
-    expect(parseHeight('1')).toBe(1);
-    expect(parseHeight('2')).toBe(2);
-    expect(parseMeasure('65,5')).toBe(65.5);
-    expect(parseMeasure('')).toBe(0);
-  });
-});
-
-describe('form limits', () => {
-  it('accepts the ends of each range and rejects just outside', () => {
-    for (const limit of Object.values(LIMITS)) {
-      expect(inRange(String(limit.min), limit.min, limit)).toBe(true);
-      expect(inRange(String(limit.max), limit.max, limit)).toBe(true);
-      expect(inRange(String(limit.max + 1), limit.max + 1, limit)).toBe(false);
-      if (limit.min > 0) expect(inRange(String(limit.min - 1), limit.min - 1, limit)).toBe(false);
-    }
-  });
-
-  it('rejects empty, wordy and negative input, but takes a zero EPF balance', () => {
-    expect(inRange('', 0, LIMITS.epf)).toBe(false);
-    expect(inRange('abc', 0, LIMITS.epf)).toBe(false);
-    expect(inRange('-3500', 3500, LIMITS.salary)).toBe(false);
-    expect(inRange('0', 0, LIMITS.epf)).toBe(true);
   });
 });

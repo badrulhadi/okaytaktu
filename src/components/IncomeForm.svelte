@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { formatRinggit, LIMITS } from '../lib/calc';
+  import { LIMITS } from '../lib/form';
+  import { formatRinggit } from '../lib/format';
   import { app, type Field } from '../lib/state.svelte';
 
   // The collapse only applies on phones (see the media query below); on wider

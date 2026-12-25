@@ -2,13 +2,7 @@
 // is the language choice (in localStorage). Share makes an image on the device
 // and offers a plain link to the site, which carries none of the user's numbers.
 
-import body from '../data/body.json';
-import basicSavings from '../data/epf-basic-savings.json';
-import health from '../data/health.json';
-import minimumWage from '../data/minimum-wage.json';
-import groups from '../data/income-groups.json';
-import poverty from '../data/poverty.json';
-import wages from '../data/wages.json';
+import { bmi as bmiData, epf as epfData, height as heightData, incomeGroups, minimumWage, povertyLine, wages } from '../data';
 import {
   ageGroupFor,
   basicSavingsFor,
@@ -17,26 +11,18 @@ import {
   bmiCategory,
   heightShareBelow,
   incomeGroup,
-  inRange,
-  LIMITS,
   lognormalSigma,
   normalWeightRange,
   outOf100,
-  parseHeight,
-  parseMeasure,
-  parseRinggit,
   payOkay,
   shareBelow,
   topPercent,
   verdictLevel,
-  type BmiBand,
+  type AgeGroup,
   type Sex,
 } from './calc';
-import { en, type Messages } from './i18n/en';
-import { ms } from './i18n/ms';
-
-export type Lang = 'en' | 'ms';
-export type AgeGroupInfo = (typeof wages.ageGroups)[number];
+import { inRange, LIMITS, parseHeight, parseMeasure, parseRinggit } from './form';
+import { dictionaries, type Lang, type Messages } from './i18n';
 
 const LANG_KEY = 'okaytak.lang';
 
@@ -86,7 +72,7 @@ class AppState {
   /** The share popup, opened from the header. */
   shareOpen = $state(false);
 
-  t: Messages = $derived(this.lang === 'ms' ? ms : en);
+  t: Messages = $derived(dictionaries[this.lang]);
 
   /** Which fields hold an acceptable value. An empty EPF field is fine. */
   valid: Record<Field, boolean> = $derived({
@@ -109,7 +95,7 @@ class AppState {
   salaryTop = $derived(topPercent(this.salaryShare));
 
   /** The DOSM age group for the age entered; null while the age is not valid. */
-  ageGroup: AgeGroupInfo | null = $derived(this.hasAge ? ageGroupFor(this.age, wages.ageGroups) : null);
+  ageGroup: AgeGroup | null = $derived(this.hasAge ? ageGroupFor(this.age, wages.ageGroups) : null);
   ageShare = $derived(this.ageGroup ? shareBelow(this.salary, this.ageGroup.median, this.ageGroup.mean) : 0);
   ageOutOf100 = $derived(outOf100(this.ageShare));
   ageTop = $derived(topPercent(this.ageShare));
@@ -118,36 +104,36 @@ class AppState {
    * The group a household would be in if this salary were its only income.
    * Not the user's group: B40/M40/T20 depend on the whole household's income.
    */
-  soleEarnerGroup = $derived(this.hasSalary ? incomeGroup(this.salary, groups) : null);
+  soleEarnerGroup = $derived(this.hasSalary ? incomeGroup(this.salary, incomeGroups) : null);
 
   /** As above: a household living on this salary alone would be under the average poverty line. */
-  soleEarnerPoor = $derived(this.hasSalary && this.salary < poverty.line);
+  soleEarnerPoor = $derived(this.hasSalary && this.salary < povertyLine);
 
   /** Akaun Persaraan balance, compared with KWSP's Basic Savings level for the user's age. */
   hasEpf = $derived(this.valid.epf && this.epfText.trim() !== '');
   epf = $derived(this.hasEpf ? parseRinggit(this.epfText) : 0);
-  epfTarget = $derived(this.hasAge ? basicSavingsFor(this.age, basicSavings.byAge) : null);
+  epfTarget = $derived(this.hasAge ? basicSavingsFor(this.age, epfData.byAge) : null);
 
   // ---- Height and BMI ----
   height = $derived(this.valid.height ? parseHeight(this.heightText) : 0);
   weight = $derived(this.valid.weight ? parseMeasure(this.weightText) : 0);
   /** Average height for the user's sex; null while the height is not valid. */
-  heightStats = $derived(this.height ? body.height[this.sex] : null);
+  heightStats = $derived(this.height ? heightData.bySex[this.sex] : null);
   heightOutOf100 = $derived(
     this.heightStats ? outOf100(heightShareBelow(this.height, this.heightStats.mean, this.heightStats.sd)) : 0,
   );
   /** 0 while height or weight is not valid. */
   bmiValue = $derived(bmi(this.height, this.weight));
-  bmiCat = $derived(bmiCategory(this.bmiValue));
-  normalWeight = $derived(this.height ? normalWeightRange(this.height) : null);
+  bmiCat = $derived(bmiCategory(this.bmiValue, bmiData.cutoffs));
+  normalWeight = $derived(this.height ? normalWeightRange(this.height, bmiData.cutoffs) : null);
   /** How BMI is spread among adults of the user's sex. */
-  bmiBands: BmiBand[] = $derived(body.bmi[this.sex]);
+  bmiBands = $derived(bmiData.bands[this.sex]);
   bmiBand = $derived(this.bmiValue ? bmiBandIndex(this.bmiValue, this.bmiBands) : -1);
 
   // ---- Overall result: three yes/no checks that count equally. Height isn't one. ----
-  /** EPF is optional, so savings only count with a balance and a target (ages 18 to 60). */
+  /** EPF is optional, so savings only count with a balance and a target. */
   countsSavings = $derived(this.hasEpf && this.epfTarget !== null);
-  payOkay = $derived(payOkay(this.salary, this.ageOutOf100, minimumWage.monthly, poverty.line));
+  payOkay = $derived(payOkay(this.salary, this.ageOutOf100, minimumWage.monthly, povertyLine));
   checks: { key: CheckKey; okay: boolean }[] = $derived([
     { key: 'pay' as const, okay: this.payOkay },
     ...(this.countsSavings ? [{ key: 'savings' as const, okay: this.epf >= (this.epfTarget ?? 0) }] : []),
@@ -189,13 +175,13 @@ class AppState {
     this.salaryText = String(Math.round(salary / 50) * 50);
     // EPF balance spread around the Basic Savings target for that age, set so
     // about 4 in 10 land above it (KWSP reports roughly 40% of members do).
-    const target = basicSavingsFor(age, basicSavings.byAge);
+    const target = basicSavingsFor(age, epfData.byAge);
     this.epfText = target ? String(Math.round((target * Math.exp(-0.2 + 0.8 * randomNormal())) / 100) * 100) : '';
 
     // Body: a height around the average for the sex, and a BMI drawn from the national bands.
     const sex: Sex = Math.random() < 0.5 ? 'male' : 'female';
-    const cm = Math.round(body.height[sex].mean + body.height[sex].sd * randomNormal());
-    const bands: BmiBand[] = body.bmi[sex];
+    const cm = Math.round(heightData.bySex[sex].mean + heightData.bySex[sex].sd * randomNormal());
+    const bands = bmiData.bands[sex];
     let r = Math.random();
     const band = bands.find((b) => (r -= b.share) <= 0) ?? bands[1];
     const from = Math.max(band.from, 16);
@@ -212,4 +198,3 @@ class AppState {
 }
 
 export const app = new AppState();
-export { basicSavings, body, groups, health, minimumWage, poverty, wages };

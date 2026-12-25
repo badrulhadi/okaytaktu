@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { formatRinggit } from '../lib/calc';
-  import { app, basicSavings } from '../lib/state.svelte';
+  import { epf } from '../data';
+  import { formatRinggit } from '../lib/format';
+  import { app } from '../lib/state.svelte';
 
   const target = $derived(app.epfTarget ?? 0);
   const above = $derived(app.epf >= target);
@@ -14,13 +15,13 @@
 <article class="card">
   <div class="card-head">
     <h2 class="kicker">{app.t.epfKicker}</h2>
-    <span class="note">KWSP {basicSavings.year}</span>
+    <span class="note">{epf.tag}</span>
   </div>
 
   {#if !app.hasAge}
-    <p class="who">{app.t.epfNeedAge}</p>
+    <p class="who">{app.t.epfNeedAge(epf.ages.from, epf.ages.to)}</p>
   {:else if app.epfTarget === null}
-    <p class="who">{app.t.epfOutOfRange}</p>
+    <p class="who">{app.t.epfOutOfRange(epf.ages.from, epf.ages.to)}</p>
   {:else if !app.hasEpf}
     <p class="who">{app.t.epfTargetFor(app.age)} <b>{formatRinggit(target)}</b></p>
     <p class="line">{app.t.epfNeedBalance}</p>

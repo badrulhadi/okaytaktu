@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { app, body } from '../lib/state.svelte';
+  import { bmi } from '../data';
+  import { app } from '../lib/state.svelte';
 
   const max = $derived(Math.max(...app.bmiBands.map((b) => b.share)));
 </script>
@@ -7,7 +8,7 @@
 <article class="card">
   <div class="card-head">
     <h2 class="kicker">{app.t.bmiKicker}</h2>
-    <span class="note">NCD-RisC {body.bmi.year}</span>
+    <span class="note">{bmi.tag}</span>
   </div>
 
   {#if !app.bmiValue}
@@ -32,7 +33,7 @@
         {/each}
       </ul>
     </div>
-    <p class="note">{app.t.bmiNote}</p>
+    <p class="note">{app.t.bmiNote(bmi.cutoffs)}</p>
   {/if}
 </article>
 

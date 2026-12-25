@@ -1,9 +1,25 @@
 {
-  "source": "Department of Statistics Malaysia (DOSM), Poverty in Malaysia 2024",
-  "sourceUrl": "https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024",
-  "year": 2024,
-  "verified": true,
-  "checkedOn": "2026-12-25",
-  "note": "Entered by hand. Average Poverty Line Income (PLI, or PGK in Malay) for a household. The actual line varies with household size, make-up and place.",
+  "source": {
+    "name": {
+      "en": "Average Poverty Line Income {year}, DOSM",
+      "ms": "Purata Pendapatan Garis Kemiskinan (PGK) {year}, DOSM"
+    },
+    "tag": "DOSM",
+    "year": 2024,
+    "url": "https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024",
+    "link": "dosm.gov.my",
+    "checkedOn": "2026-12-25",
+    "verified": true
+  },
+  "update": {
+    "how": "by hand",
+    "when": "After each Household Income Survey, together with income-groups.json.",
+    "nextCheck": "2027-10-01",
+    "steps": [
+      "Find the \"Poverty in Malaysia\" release on dosm.gov.my.",
+      "Copy the average Poverty Line Income (PLI, or PGK in Malay). It is a monthly figure for a household.",
+      "Set year, url and checkedOn, move nextCheck, then run: npm test"
+    ]
+  },
   "line": 2705
 }

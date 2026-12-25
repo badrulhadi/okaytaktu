@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { formatRinggit } from '../lib/calc';
-  import { app, minimumWage, poverty } from '../lib/state.svelte';
+  import { bmi, epf, minimumWage, povertyLine } from '../data';
+  import { PAY_OKAY_FROM } from '../lib/calc';
+  import { formatRinggit } from '../lib/format';
+  import { app } from '../lib/state.svelte';
   import Popup from './Popup.svelte';
 
   let howOpen = $state(false);
@@ -32,7 +34,14 @@
 <Popup
   bind:open={howOpen}
   title={app.t.verdictHow}
-  points={app.t.verdictPoints(formatRinggit(poverty.line), formatRinggit(minimumWage.monthly), app.verdictRising)}
+  points={app.t.verdictPoints({
+    rank: PAY_OKAY_FROM,
+    line: formatRinggit(povertyLine),
+    min: formatRinggit(minimumWage.monthly),
+    rising: app.verdictRising,
+    epfUntil: epf.ages.to,
+    bmi: bmi.cutoffs,
+  })}
   note={app.t.verdictNote}
 />
 

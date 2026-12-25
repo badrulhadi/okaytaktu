@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { closestAgeGroup, formatRinggit, middleHalf } from '../lib/calc';
-  import { app, minimumWage, wages } from '../lib/state.svelte';
+  import { minimumWage, wages } from '../data';
+  import { closestAgeGroup, middleHalf } from '../lib/calc';
+  import { formatRinggit } from '../lib/format';
+  import { app } from '../lib/state.svelte';
 
   const g = $derived(app.ageGroup);
   const model = $derived(g ? middleHalf(g.median, g.mean) : null);
@@ -28,7 +30,7 @@
 <article class="card">
   <div class="card-head">
     <h2 class="kicker">{app.t.ageKicker}</h2>
-    <span class="note">DOSM {wages.year}</span>
+    <span class="note">{wages.tag}</span>
   </div>
 
   {#if !app.hasSalary}

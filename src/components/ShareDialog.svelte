@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { formatRinggit } from '../lib/calc';
+  import { height, wages } from '../data';
+  import { formatRinggit } from '../lib/format';
   import { canvasToFile, drawShareCard, loadImageFonts, type ShareCard, type ShareRow } from '../lib/shareImage';
-  import { app, body, wages } from '../lib/state.svelte';
+  import { app } from '../lib/state.svelte';
+  import Modal from './Modal.svelte';
 
-  let dialog: HTMLDialogElement;
   let canvas = $state<HTMLCanvasElement>();
-  let opener: Element | null = null;
   let status = $state('');
   let fontsReady: Promise<void> | null = null;
 
@@ -43,8 +43,8 @@
     if (withHeight) rows.push({ big: app.t.heightBig(app.heightOutOf100), label: app.t.imgHeight(app.sex) });
     if (withBmi) rows.push({ big: `BMI ${app.bmiValue.toFixed(1)}`, label: app.t.bmiCategories[app.bmiCat] });
     const sources: string[] = [];
-    if (withOverall || withSalary || withAge) sources.push(`DOSM ${wages.year}`);
-    if (withHeight) sources.push(`NHMS ${body.height.year}`);
+    if (withOverall || withSalary || withAge) sources.push(wages.tag);
+    if (withHeight) sources.push(height.tag);
     return {
       tagline: app.t.tagline,
       verdict: withOverall ? app.t.verdict[app.verdict] : null, // the word only: a count makes the BMI check easier to work out
@@ -54,15 +54,9 @@
     };
   });
 
-  // Open and close the native modal from app.shareOpen.
+  // An old "Link copied" shouldn't greet the next visit.
   $effect(() => {
-    if (app.shareOpen && !dialog.open) {
-      opener = document.activeElement;
-      status = '';
-      dialog.showModal();
-    } else if (!app.shareOpen && dialog.open) {
-      dialog.close();
-    }
+    if (app.shareOpen) status = '';
   });
 
   // Redraw the preview whenever the choices, language or numbers change.
@@ -73,15 +67,6 @@
     fontsReady ??= loadImageFonts();
     fontsReady.then(() => drawShareCard(target, c));
   });
-
-  function onclose() {
-    app.shareOpen = false;
-    if (opener instanceof HTMLElement) opener.focus();
-  }
-
-  function onclick(e: MouseEvent) {
-    if (e.target === dialog) app.shareOpen = false;
-  }
 
   function flash(text: string) {
     status = text;
@@ -145,87 +130,39 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="share-title" {onclose} {onclick}>
-  <div class="sheet">
-    <div class="head">
-      <h2 id="share-title">{app.t.shareTitle}</h2>
-      <button type="button" class="close" aria-label={app.t.privacyClose} onclick={() => (app.shareOpen = false)}>✕</button>
+<Modal bind:open={app.shareOpen} title={app.t.shareTitle} width={720}>
+  {#if app.formValid}
+    <p class="intro">{app.t.shareIntro}</p>
+    <div class="body">
+      <canvas bind:this={canvas} class="preview" aria-label={app.t.sharePreview}></canvas>
+      <fieldset>
+        <label><input type="checkbox" bind:checked={withOverall} /> {app.t.shareOverall}</label>
+        <label><input type="checkbox" bind:checked={withSalary} /> {app.t.shareSalary}</label>
+        <label class:off={!canAge}><input type="checkbox" bind:checked={withAge} disabled={!canAge} /> {app.t.shareAge}</label>
+        <label class:off={!canEpf}>
+          <input type="checkbox" checked={withEpf && canEpf} onchange={(e) => (withEpf = e.currentTarget.checked)} disabled={!canEpf} />
+          <span>{app.t.shareEpf}{#if !canEpf}<small>{app.t.shareEpfNeed}</small>{/if}</span>
+        </label>
+        <label><input type="checkbox" bind:checked={withHeight} /> {app.t.shareHeight}</label>
+        <label><input type="checkbox" bind:checked={withBmi} /> {app.t.shareBmi}</label>
+        <label><input type="checkbox" bind:checked={withAmount} /> {app.t.shareAmount}</label>
+      </fieldset>
     </div>
+  {:else}
+    <p class="intro">{app.t.shareNeedForm}</p>
+  {/if}
 
+  <div class="actions">
+    <button type="button" class="primary" onclick={shareAll}>{app.t.share}</button>
     {#if app.formValid}
-      <p class="intro">{app.t.shareIntro}</p>
-      <div class="body">
-        <canvas bind:this={canvas} class="preview" aria-label={app.t.sharePreview}></canvas>
-        <fieldset>
-          <label><input type="checkbox" bind:checked={withOverall} /> {app.t.shareOverall}</label>
-          <label><input type="checkbox" bind:checked={withSalary} /> {app.t.shareSalary}</label>
-          <label class:off={!canAge}><input type="checkbox" bind:checked={withAge} disabled={!canAge} /> {app.t.shareAge}</label>
-          <label class:off={!canEpf}>
-            <input type="checkbox" checked={withEpf && canEpf} onchange={(e) => (withEpf = e.currentTarget.checked)} disabled={!canEpf} />
-            <span>{app.t.shareEpf}{#if !canEpf}<small>{app.t.shareEpfNeed}</small>{/if}</span>
-          </label>
-          <label><input type="checkbox" bind:checked={withHeight} /> {app.t.shareHeight}</label>
-          <label><input type="checkbox" bind:checked={withBmi} /> {app.t.shareBmi}</label>
-          <label><input type="checkbox" bind:checked={withAmount} /> {app.t.shareAmount}</label>
-        </fieldset>
-      </div>
-    {:else}
-      <p class="intro">{app.t.shareNeedForm}</p>
+      <button type="button" class="secondary" onclick={saveImage}>{app.t.shareSave}</button>
     {/if}
-
-    <div class="actions">
-      <button type="button" class="primary" onclick={shareAll}>{app.t.share}</button>
-      {#if app.formValid}
-        <button type="button" class="secondary" onclick={saveImage}>{app.t.shareSave}</button>
-      {/if}
-    </div>
-    <p class="link-note">{app.t.shareLinkNote}</p>
-    <p class="status" role="status">{status}</p>
   </div>
-</dialog>
+  <p class="link-note">{app.t.shareLinkNote}</p>
+  <p class="status" role="status">{status}</p>
+</Modal>
 
 <style>
-  dialog {
-    width: min(720px, calc(100vw - 32px));
-    max-height: calc(100dvh - 48px);
-    padding: 0;
-    border: 0;
-    border-radius: 18px;
-    background: var(--cream);
-    color: var(--navy);
-    box-shadow: 0 20px 60px rgb(27 31 59 / 0.35);
-  }
-  dialog::backdrop {
-    background: rgb(27 31 59 / 0.55);
-  }
-  .sheet {
-    padding: 20px 24px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-  }
-  .close {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border: 1.5px solid var(--navy);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--navy);
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-  }
   .intro {
     margin: 0;
     font-size: 14px;
@@ -319,19 +256,7 @@
     font-weight: 700;
     color: var(--rust);
   }
-  /* Phones: a sheet from the bottom, preview above the choices. */
   @media (max-width: 760px) {
-    dialog {
-      width: 100vw;
-      max-width: 100vw;
-      margin: auto 0 0;
-      border-radius: 18px 18px 0 0;
-      max-height: 92dvh;
-    }
-    .sheet {
-      padding: 16px;
-      gap: 10px;
-    }
     .body {
       grid-template-columns: 120px minmax(0, 1fr);
       gap: 12px;

@@ -1,0 +1,40 @@
+{
+  "source": {
+    "name": {
+      "en": "Estimates for Malaysia {year}, NCD Risk Factor Collaboration (NCD-RisC)",
+      "ms": "Anggaran bagi Malaysia {year}, NCD Risk Factor Collaboration (NCD-RisC)"
+    },
+    "tag": "NCD-RisC",
+    "year": 2024,
+    "url": "https://www.ncdrisc.org/data-downloads.html",
+    "link": "ncdrisc.org",
+    "checkedOn": "2026-12-23",
+    "verified": true
+  },
+  "update": {
+    "how": "by hand",
+    "when": "When NCD-RisC publishes a new release.",
+    "nextCheck": "2027-12-01",
+    "steps": [
+      "Download the Malaysia file for adult BMI (age-standardised) from the source url.",
+      "Copy the share of men and women in each band for the latest year. Add 18.5-20 to 20-25, and 35-40 to 40+. Each list must add up to 1.",
+      "\"cutoffs\" are the Ministry of Health BMI limits for adults (overweight from 23, obese from 27.5). Change them only if the Ministry does.",
+      "Set year and checkedOn, move nextCheck, then run: npm test"
+    ]
+  },
+  "cutoffs": { "normal": 18.5, "over": 23, "obese": 27.5 },
+  "male": [
+    { "from": 0, "to": 18.5, "share": 0.0553 },
+    { "from": 18.5, "to": 25, "share": 0.4022 },
+    { "from": 25, "to": 30, "share": 0.3589 },
+    { "from": 30, "to": 35, "share": 0.1365 },
+    { "from": 35, "to": null, "share": 0.0472 }
+  ],
+  "female": [
+    { "from": 0, "to": 18.5, "share": 0.04 },
+    { "from": 18.5, "to": 25, "share": 0.3504 },
+    { "from": 25, "to": 30, "share": 0.3148 },
+    { "from": 30, "to": 35, "share": 0.1918 },
+    { "from": 35, "to": null, "share": 0.103 }
+  ]
+}

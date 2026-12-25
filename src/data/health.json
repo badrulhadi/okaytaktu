@@ -1,20 +1,31 @@
 {
-  "source": "National Health and Morbidity Survey (NHMS) 2023 fact sheet, Institute for Public Health, Ministry of Health Malaysia",
-  "sourceUrl": "https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf",
-  "year": 2023,
-  "verified": true,
-  "checkedOn": "2026-12-23",
-  "note": "Entered by hand. Percent of adults 18+. Overweight or obese here means BMI 25 or more (WHO), and the 2011 figure is from the key findings booklet. NHMS 2025 covered ages 60 and above only.",
-  "diabetes": {
-    "all": 15.6,
-    "unaware": 5.9
+  "source": {
+    "name": {
+      "en": "National Health and Morbidity Survey {year}, Ministry of Health",
+      "ms": "Tinjauan Kebangsaan Kesihatan dan Morbiditi {year}, Kementerian Kesihatan"
+    },
+    "tag": "NHMS",
+    "year": 2023,
+    "url": "https://iku.nih.gov.my/images/nhms2023/fact-sheet-nhms-2023.pdf",
+    "link": "iku.nih.gov.my",
+    "checkedOn": "2026-12-23",
+    "verified": true
   },
-  "highBloodPressure": {
-    "all": 29.2,
-    "unaware": 11.9
+  "update": {
+    "how": "by hand",
+    "when": "After the next survey that covers all adults (the 2025 one covered ages 60 and over only).",
+    "nextCheck": "2027-12-01",
+    "steps": [
+      "Open the new NHMS fact sheet on iku.nih.gov.my. Figures are percent of adults aged 18 and over.",
+      "\"unaware\" is the percent of all adults who have it but did not know. The page works out \"about 2 in 5\" from it.",
+      "overweightOrObese is BMI 25 or more (WHO). \"before\" is the earlier survey it is compared with.",
+      "Set year, url and checkedOn, move nextCheck, then run: npm test"
+    ]
   },
+  "diabetes": { "all": 15.6, "unaware": 5.9 },
+  "highBloodPressure": { "all": 29.2, "unaware": 11.9 },
   "overweightOrObese": {
     "all": 54.4,
-    "in2011": 44.5
+    "before": { "year": 2011, "all": 44.5 }
   }
 }

@@ -1,7 +1,9 @@
-// Income comparisons. DOSM publishes a median and a mean for each survey but
-// no full distribution, so we model income as lognormal: the median fixes its
-// centre and the mean/median ratio fixes its spread. The result is an
-// estimate, which the page says.
+// The maths behind every result. No data, text or page state in here.
+//
+// DOSM publishes a median and a mean for each survey but no full distribution,
+// so pay is modelled as lognormal: the median fixes its centre and the
+// mean/median ratio fixes its spread. The result is an estimate, which the
+// page says.
 
 export type IncomeGroup = 'B40' | 'M40' | 'T20';
 
@@ -51,21 +53,6 @@ export function incomeGroup(householdIncome: number, cutoffs: GroupCutoffs): Inc
   return 'T20';
 }
 
-/** Ratio as text with one decimal, e.g. 1.2. */
-export function ratio(value: number, base: number): string {
-  return (value / base).toFixed(1);
-}
-
-/** Keeps the digits of what was typed, so "RM 3,500" becomes 3500. Sen are dropped: "3,500.50" is 3500. */
-export function parseRinggit(input: string): number {
-  const digits = input.trim().replace(/\.\d{0,2}$/, '').replace(/[^0-9]/g, '').slice(0, 12);
-  return digits ? Number(digits) : 0;
-}
-
-export function formatRinggit(amount: number): string {
-  return 'RM' + Math.round(amount).toLocaleString('en-MY');
-}
-
 export interface AgeGroup {
   label: string;
   from: number;
@@ -74,7 +61,7 @@ export interface AgeGroup {
   mean: number;
 }
 
-/** The age group an age falls in, or null when DOSM has no group for it (under 15 or over 64). */
+/** The age group an age falls in, or null when DOSM has no group for it (over 64, for example). */
 export function ageGroupFor<T extends AgeGroup>(age: number, groups: T[]): T | null {
   return groups.find((g) => age >= g.from && age <= g.to) ?? null;
 }
@@ -112,14 +99,9 @@ export function closestAgeGroup<T extends AgeGroup>(salary: number, groups: T[])
 
 // ---- EPF Basic Savings ----
 
-export interface BasicSavingsRow {
-  age: number;
-  amount: number;
-}
-
-/** KWSP's Basic Savings level for an exact age; null outside the table (18 to 60). */
-export function basicSavingsFor(age: number, rows: BasicSavingsRow[]): number | null {
-  return rows.find((r) => r.age === Math.floor(age))?.amount ?? null;
+/** KWSP's Basic Savings level for an exact age; null when the table has no such age. */
+export function basicSavingsFor(age: number, byAge: Record<string, number>): number | null {
+  return byAge[Math.floor(age)] ?? null;
 }
 
 // ---- Overall result ----
@@ -148,31 +130,7 @@ export function verdictLevel(checks: boolean[]): VerdictLevel {
   return okay > 0 && okay * 2 >= checks.length ? 'half' : 'few';
 }
 
-// ---- What the form accepts ----
-
-export interface Limit {
-  min: number;
-  max: number;
-}
-
-/**
- * Ages follow the data: DOSM pay stops at 64, and BMI ranges start at 18.
- * The rest are wide on purpose: they catch typing slips, not unusual people.
- */
-export const LIMITS = {
-  age: { min: 18, max: 64 },
-  salary: { min: 100, max: 1_000_000 },
-  epf: { min: 0, max: 20_000_000 },
-  height: { min: 100, max: 230 },
-  weight: { min: 25, max: 300 },
-} satisfies Record<string, Limit>;
-
-/** True when something numeric was typed and the value is in range. */
-export function inRange(input: string, value: number, limit: Limit): boolean {
-  return /\d/.test(input) && !input.trim().startsWith('-') && value >= limit.min && value <= limit.max;
-}
-
-// ---- Height and BMI (health; never linked to salary) ----
+// ---- Height and BMI ----
 
 export type Sex = 'male' | 'female';
 
@@ -203,32 +161,25 @@ export function bmiBandIndex(value: number, bands: BmiBand[]): number {
 
 export type BmiCategory = 'under' | 'normal' | 'over' | 'obese';
 
-/** Malaysia's Ministry of Health cut-offs, lower than the WHO's 25 and 30. */
-export const BMI_CUTOFFS = { normal: 18.5, over: 23, obese: 27.5 };
+/** Where each category starts. */
+export interface BmiCutoffs {
+  normal: number;
+  over: number;
+  obese: number;
+}
 
-export function bmiCategory(value: number): BmiCategory {
-  if (value < BMI_CUTOFFS.normal) return 'under';
-  if (value < BMI_CUTOFFS.over) return 'normal';
-  if (value < BMI_CUTOFFS.obese) return 'over';
+export function bmiCategory(value: number, cutoffs: BmiCutoffs): BmiCategory {
+  if (value < cutoffs.normal) return 'under';
+  if (value < cutoffs.over) return 'normal';
+  if (value < cutoffs.obese) return 'over';
   return 'obese';
 }
 
 /** Whole-kg weights that give a normal BMI at this height. */
-export function normalWeightRange(cm: number): { low: number; high: number } {
-  let low = Math.floor(BMI_CUTOFFS.normal * (cm / 100) ** 2);
-  while (bmiCategory(bmi(cm, low)) === 'under') low++;
-  let high = Math.ceil(BMI_CUTOFFS.over * (cm / 100) ** 2);
-  while (bmiCategory(bmi(cm, high)) !== 'normal' && high > low) high--;
+export function normalWeightRange(cm: number, cutoffs: BmiCutoffs): { low: number; high: number } {
+  let low = Math.floor(cutoffs.normal * (cm / 100) ** 2);
+  while (bmiCategory(bmi(cm, low), cutoffs) === 'under') low++;
+  let high = Math.ceil(cutoffs.over * (cm / 100) ** 2);
+  while (bmiCategory(bmi(cm, high), cutoffs) !== 'normal' && high > low) high--;
   return { low, high };
-}
-
-/** A height or weight as typed ("172.5", "172,5 cm"); 0 when there is no number. */
-export function parseMeasure(input: string): number {
-  return Number.parseFloat(input.replace(',', '.').replace(/[^\d.]/g, '')) || 0;
-}
-
-/** Height in cm; also accepts metres, so "1.72" is read as 172 (but "1" alone is just 1). */
-export function parseHeight(input: string): number {
-  const v = parseMeasure(input);
-  return /\d[.,]\d/.test(input) && v < 3 ? Math.round(v * 1000) / 10 : v;
 }
