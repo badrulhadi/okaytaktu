@@ -63,12 +63,12 @@ Height and BMI can go on the [share](#share) picture: height rank by default, BM
 | Option | Default | On the picture |
 |---|---|---|
 | My overall result | On | The word only ("Okay lah."). Not the count or the checks, which would make the BMI check easier to work out. The word can still hint at it: "Okay lah." beside good pay and savings means BMI is outside the normal range |
-| My salary rank | On | "Top 40%" of Malaysian employees |
-| My rank for my age | On (greyed out without an age) | "Top 37%" of 30–34-year-olds |
+| My salary rank | On | "Top 40%", "My salary, among Malaysian employees" |
+| My salary rank for my age | On (greyed out without an age) | "Top 37%", "My salary, among 30–34-year-olds" |
 | EPF above or below target | On (greyed out without an EPF balance, with a hint to enter one) | An "Above target" or "Below target" pill, with no amounts |
 | My height rank | On | "50 in 100 Malaysian men are shorter than me". Never the height itself |
 | Show my BMI | Off | "BMI 22.2" and its range, e.g. "Normal range". Never the weight |
-| Show my salary amount | Off | "RM3,500 a month" next to the salary rank |
+| Show my salary amount | Off | "RM3,500 a month" next to the salary rank, or "RM3,500", "My monthly salary" on its own if the rank is off |
 
 Every picture also has the logo, tagline, a source line that names the surveys behind the ticked ranks ("Estimates from DOSM 2025 and NHMS 2014 data. Try yours at") and the site address.
 
@@ -97,7 +97,7 @@ Three checks that count equally:
 |---|---|---|
 | All | Power lah. | Power lah. |
 | At least half | Okay lah. | Okay je. |
-| Fewer than half | Slowly, slowly. | Perlahan-lahan. |
+| Fewer than half | Hang in there. | Sabar, ya. |
 | Form not complete | Jom check. | Jom semak. |
 
 The poverty line is a household figure, so it's used only as a floor that one salary can reach by itself. Nobody is called poor. Without it, someone aged 42 on RM3,200 would not pass; without the minimum wage rule, someone aged 22 on RM1,650 would.

@@ -26,7 +26,7 @@ export const en = {
   shareIntro: 'Pick what goes on the image. It’s made on your device; only you decide where it goes.',
   shareOverall: 'My overall result',
   shareSalary: 'My salary rank',
-  shareAge: 'My rank for my age',
+  shareAge: 'My salary rank for my age',
   shareEpf: 'EPF above or below target',
   shareEpfNeed: 'Enter your EPF balance to include this',
   shareHeight: 'My height rank',
@@ -39,6 +39,10 @@ export const en = {
   shareLinkNote: 'The link is just the site address, for others to try. None of your numbers are in it.',
   shareNeedForm: 'Complete the form to make a result image. You can still share the link.',
   shareText: 'Where do you stand in Malaysia? Try OkayTak?',
+  imgSalary: 'My salary, among Malaysian employees',
+  imgSalaryAge: (label: string) => `My salary, among ${label}-year-olds`,
+  /** Label when the amount is shown without the rank. */
+  imgSalaryOnly: 'My monthly salary',
   imgAmount: (amount: string) => `${amount} a month`,
   imgEpfAbove: 'Above my EPF Basic Savings target',
   imgEpfBelow: 'Below my EPF Basic Savings target',
@@ -97,7 +101,7 @@ export const en = {
   verdict: {
     all: 'Power lah.',
     half: 'Okay lah.',
-    few: 'Slowly, slowly.',
+    few: 'Hang in there.',
   } as Record<VerdictLevel, string>,
   verdictNone: 'Jom check.',
   verdictCount: (okay: number, all: number) => `${okay} of ${all} okay.`,

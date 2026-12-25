@@ -26,12 +26,14 @@
 
   const card: ShareCard = $derived.by(() => {
     const rows: ShareRow[] = [];
-    if (withSalary || withAmount) {
-      const parts = [app.t.salaryWho];
-      if (withAmount) parts.push(app.t.imgAmount(formatRinggit(app.salary)));
-      rows.push({ big: withSalary ? app.t.top(app.salaryTop) : formatRinggit(app.salary), label: parts.join(' · ') });
+    const amount = formatRinggit(app.salary);
+    if (withSalary) {
+      const label = withAmount ? `${app.t.imgSalary} · ${app.t.imgAmount(amount)}` : app.t.imgSalary;
+      rows.push({ big: app.t.top(app.salaryTop), label });
+    } else if (withAmount) {
+      rows.push({ big: amount, label: app.t.imgSalaryOnly });
     }
-    if (withAge && app.ageGroup) rows.push({ big: app.t.top(app.ageTop), label: app.t.ageWho(app.ageGroup.label) });
+    if (withAge && app.ageGroup) rows.push({ big: app.t.top(app.ageTop), label: app.t.imgSalaryAge(app.ageGroup.label) });
     if (withEpf && canEpf && app.epfTarget !== null) {
       const above = app.epf >= app.epfTarget;
       rows.push({
